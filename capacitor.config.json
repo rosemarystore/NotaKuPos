@@ -1,0 +1,7 @@
+{
+  "appId": "id.notaku.pos",
+  "appName": "NotaKu POS",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "version": "0.1.0"
+}

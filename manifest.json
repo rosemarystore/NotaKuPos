@@ -1,0 +1,19 @@
+{
+  "name": "NotaKu POS v0.1 — Kasir Toko & Loket PPOB",
+  "short_name": "NotaKu POS",
+  "version": "0.1.0",
+  "description": "Aplikasi kasir toko, pembuat nota, dan loket pembayaran PPOB offline-ready dengan dukungan printer thermal Bluetooth.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#2563eb",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
