@@ -1,10 +1,7 @@
-# NotaKu POS v0.1.2 — Aplikasi Kasir Toko & Loket PPOB
+# NotaKu POS v0.1.3 — Aplikasi Kasir Toko & Loket PPOB
 
-Pembaruan **v0.1.2** (Perbaikan menyeluruh sesuai analisis keamanan, PWA, dan kestabilan):
-- **Validasi & Migrasi `localStorage` dalam `try/catch`**: Menangani JSON rusak, migrasi skema versi lama, serta kuota penyimpanan penuh / *private mode* dengan notifikasi pengguna tanpa membuat aplikasi *crash*.
-- **Perlindungan Anti-XSS (`escapeHTML` & Snapshot Terstruktur)**: Semua input pengguna (nama toko, pelanggan, katalog, riwayat, dan impor backup) disanitasi sebelum dirender ke DOM, dan riwayat transaksi tidak lagi menyimpan/mengeksekusi HTML mentah.
-- **Service Worker *Network-First* (`sw.js`)**: Permintaan halaman/navigasi (`index.html`) kini menggunakan strategi *network-first* dengan versi cache terbaru (`notaku-pos-v0.1.2-cache`) sehingga pembaruan dari GitHub Pages langsung aktif.
-- **Validasi Angka Ketat**: Membatasi `qty` minimal `1` serta harga, diskon, pajak, dan pembayaran minimal `0` baik pada atribut HTML maupun seluruh fungsi kalkulasi JavaScript.
-- **Validasi Struktur Impor Backup JSON**: Memeriksa tipe data dan struktur `settings`, `catalog`, serta `history` sebelum memulihkan data.
-- **Fallback CSS Offline & Ikon PWA PNG**: Menambahkan gaya dasar internal jika CDN Tailwind tidak terjangkau saat offline, serta menyertakan `icon-192.png` dan `icon-512.png` di `manifest.json`.
-- **Aksesibilitas Viewport**: Menghapus pembatasan `user-scalable=no` dan `maximum-scale=1.0` agar pengguna tetap dapat melakukan *zoom* di perangkat seluler.
+Paket siap unggah ke repositori GitHub (`v0.1.3`):
+- `index.html`: Antarmuka kasir toko, loket PPOB/PLN, daftar menu, riwayat transaksi, cadangan data JSON, pratinjau struk, dan pencetak ESC/POS Bluetooth.
+- `manifest.json` & `sw.js`: Konfigurasi PWA dan *service worker* *network-first* untuk navigasi halaman.
+- `icon-192.png`, `icon-512.png`, `icon.svg`: Aset ikon aplikasi.
+- `.nojekyll`, `.gitignore`, `capacitor.config.json`, `README.md`: Berkas pendukung repositori dan pembungkusan aplikasi.

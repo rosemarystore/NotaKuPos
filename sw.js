@@ -1,4 +1,4 @@
-const CACHE_NAME = 'notaku-pos-v0.1.2-cache';
+const CACHE_NAME = 'notaku-pos-v0.1.3-cache';
 const ASSETS = [
   './',
   './index.html',
@@ -32,7 +32,6 @@ self.addEventListener('fetch', (event) => {
     event.request.destination === 'document' ||
     event.request.url.endsWith('index.html');
 
-  // Network-first untuk HTML/navigasi agar pembaruan versi langsung tampil
   if (isNavigation) {
     event.respondWith(
       fetch(event.request)
@@ -48,7 +47,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first + background refresh untuk aset statis & CDN
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request)

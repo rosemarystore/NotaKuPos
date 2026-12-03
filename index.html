@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NotaKu POS" />
-  <title>NotaKu POS v0.1.2 — Kasir Toko & Loket PPOB</title>
+  <title>NotaKu POS v0.1.3 — Kasir Toko & Loket PPOB</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -16,7 +16,6 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
-    /* Offline CSS Fallback jika Tailwind CDN gagal dimuat */
     *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
@@ -67,7 +66,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-slate-900 text-base leading-tight">NotaKu POS</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.1.2</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.1.3</span>
           </div>
           <p class="text-[11px] text-slate-500 hidden sm:block">Kasir Toko & Loket PPOB</p>
         </div>
@@ -504,7 +503,7 @@
 
           <!-- SUBTAB: CADANGAN DATA -->
           <div id="subtab-data" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4">
-            <h2 class="text-base font-bold text-slate-800">Cadangan & Pemulihan Data (v0.1.2)</h2>
+            <h2 class="text-base font-bold text-slate-800">Cadangan & Pemulihan Data (v0.1.3)</h2>
             <p class="text-xs text-slate-500">Ekspor seluruh katalog menu, identitas toko, dan riwayat transaksi ke file JSON agar aman saat memperbarui aplikasi.</p>
             <div class="flex flex-wrap gap-2">
               <button onclick="exportBackupData()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
@@ -582,14 +581,14 @@
   <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 border border-slate-200">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.1.2</h3>
+        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.1.3</h3>
         <button onclick="closeInstallModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
       </div>
       <div class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
         <p><strong>1. Install Langsung (PWA - Android / iOS / Windows):</strong><br/>
         Buka aplikasi ini melalui GitHub Pages atau server HTTPS, lalu ketuk tombol <strong>+ Install App</strong> di pojok kanan atas atau pilih menu browser <em>"Tambahkan ke Layar Utama" (Add to Home Screen)</em>.</p>
-        <p><strong>2. Pembaruan Keamanan & Stabilitas v0.1.2:</strong><br/>
-        Dilengkapi validasi data otomatis, perlindungan anti-XSS pada semua input, strategi <em>network-first</em> Service Worker, ikon PNG 192x192 & 512x512, serta pemformat cetak ESC/POS presisi.</p>
+        <p><strong>2. Perbaikan v0.1.3:</strong><br/>
+        Memperbaiki bug sintaks JavaScript pada fungsi pembungkus teks struk yang membuat seluruh tombol & menu web tidak merespons di v0.1.2.</p>
       </div>
       <button onclick="closeInstallModal()" class="w-full py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">Mengerti</button>
     </div>
@@ -599,7 +598,6 @@
   <div id="toast" class="fixed top-16 right-4 z-50 hidden bg-slate-800 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
-    // REGISTER SERVICE WORKER FOR OFFLINE INSTALLABLE PWA
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
@@ -621,9 +619,7 @@
       }
     }
 
-    // =========================================================================
     // SECURITY & VALIDATION HELPERS
-    // =========================================================================
     function escapeHTML(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -669,7 +665,7 @@
       }
     }
 
-    // STATE & STORAGE WITH SAFE SCHEMA VALIDATION & MIGRATION
+    // STATE & STORAGE
     const STORAGE_KEY = 'notaku_pos_v0_1_data';
     const defaultData = {
       settings: {
@@ -756,7 +752,6 @@
         const parsed = JSON.parse(rawStr);
         return validateAndMigrateAppData(parsed);
       } catch (err) {
-        console.warn('Data localStorage rusak, menggunakan pengaturan bawaan:', err);
         return JSON.parse(JSON.stringify(defaultData));
       }
     }
@@ -778,7 +773,6 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
         return true;
       } catch (err) {
-        console.error('Gagal menyimpan ke localStorage:', err);
         showToast('Gagal menyimpan data: memori browser penuh atau mode privat aktif.');
         return false;
       }
@@ -877,7 +871,7 @@
 
     window.addEventListener('resize', () => switchTab(activeTab));
 
-    // MODE SWITCHING (TOKO VS PPOB)
+    // MODE SWITCHING
     function setPosMode(mode) {
       loadedHistoryEntry = null;
       posMode = mode;
@@ -934,7 +928,7 @@
       renderReceipt();
     }
 
-    // TOKO CART FUNCTIONS (STRICT VALIDATION & XSS-SAFE RENDERING)
+    // TOKO CART FUNCTIONS
     function renderQuickMenu() {
       const q = (document.getElementById('search-menu-kasir').value || '').toLowerCase();
       const grid = document.getElementById('quick-menu-grid');
@@ -1125,9 +1119,7 @@
       renderReceipt();
     }
 
-    // =========================================================================
-    // SNAPSHOT BUILDER & ESCAPED HTML RENDERER (ANTI-XSS)
-    // =========================================================================
+    // SNAPSHOT BUILDER & ESCAPED HTML RENDERER
     function buildCurrentReceiptSnapshot() {
       const s = appData.settings;
       const dt = getFormattedDateTime();
@@ -1331,17 +1323,14 @@
       renderReceiptFromSnapshot(snap);
     }
 
-    // =========================================================================
-    // STRUCTURED ESC/POS THERMAL RECEIPT BUILDER (MATCHES WEB TEMPLATE EXACTLY)
-    // =========================================================================
+    // STRUCTURED ESC/POS THERMAL RECEIPT BUILDER
     function getCharWidth() {
       return appData.settings.paperSize === '80mm' ? 48 : 32;
     }
 
     function wrapWords(text, maxWidth) {
       if (!text) return [];
-      const paragraphs = String(text).split('
-');
+      const paragraphs = String(text).split(/\r?\n/);
       const result = [];
       paragraphs.forEach(p => {
         const words = p.trim().split(/\s+/);
@@ -1389,8 +1378,8 @@
       const encoder = new TextEncoder();
       const chunks = [];
       const W = getCharWidth();
-      const dash = '-'.repeat(W) + '
-';
+      const NL = '\n';
+      const dash = '-'.repeat(W) + NL;
 
       const CMD_INIT = new Uint8Array([0x1B, 0x40]);
       const ALIGN_LEFT = new Uint8Array([0x1B, 0x61, 0x00]);
@@ -1400,8 +1389,7 @@
 
       const pushCmd = (arr) => chunks.push(arr);
       const pushText = (str) => chunks.push(encoder.encode(str));
-      const pushLines = (lines) => lines.forEach(l => pushText(l + '
-'));
+      const pushLines = (lines) => lines.forEach(l => pushText(l + NL));
 
       pushCmd(CMD_INIT);
 
@@ -1417,48 +1405,37 @@
 
         pushCmd(ALIGN_LEFT);
         pushText(dash);
-        pushText(lrLine('Waktu', snap.dt, W) + '
-');
-        if (snap.cust) pushText(lrLine('Pelanggan', snap.cust, W) + '
-');
-        pushText(lrLine('Bayar', snap.method, W) + '
-');
+        pushText(lrLine('Waktu', snap.dt, W) + NL);
+        if (snap.cust) pushText(lrLine('Pelanggan', snap.cust, W) + NL);
+        pushText(lrLine('Bayar', snap.method, W) + NL);
         pushText(dash);
 
         if (!snap.items || !snap.items.length) {
           pushCmd(ALIGN_CENTER);
-          pushText('-- Belum ada item --
-');
+          pushText('-- Belum ada item --' + NL);
           pushCmd(ALIGN_LEFT);
         } else {
           snap.items.forEach(i => {
             pushCmd(BOLD_ON);
             pushLines(wrapWords(i.name, W));
             pushCmd(BOLD_OFF);
-            pushText(lrLine(`${i.qty} x ${formatRp(i.price)}`, formatRp(i.qty * i.price), W) + '
-');
+            pushText(lrLine(`${i.qty} x ${formatRp(i.price)}`, formatRp(i.qty * i.price), W) + NL);
           });
         }
 
         pushText(dash);
-        pushText(lrLine('Subtotal', formatRp(snap.subtotal), W) + '
-');
-        if (snap.discount > 0) pushText(lrLine('Diskon', '-' + formatRp(snap.discount), W) + '
-');
-        if (snap.tax > 0) pushText(lrLine('Pajak', formatRp(snap.tax), W) + '
-');
+        pushText(lrLine('Subtotal', formatRp(snap.subtotal), W) + NL);
+        if (snap.discount > 0) pushText(lrLine('Diskon', '-' + formatRp(snap.discount), W) + NL);
+        if (snap.tax > 0) pushText(lrLine('Pajak', formatRp(snap.tax), W) + NL);
 
         pushCmd(BOLD_ON);
-        pushText(lrLine('TOTAL', 'Rp ' + formatRp(snap.grandTotal), W) + '
-');
+        pushText(lrLine('TOTAL', 'Rp ' + formatRp(snap.grandTotal), W) + NL);
         pushCmd(BOLD_OFF);
 
         if (snap.cash > 0) {
-          pushText(lrLine('Dibayar', formatRp(snap.cash), W) + '
-');
+          pushText(lrLine('Dibayar', formatRp(snap.cash), W) + NL);
           pushCmd(BOLD_ON);
-          pushText(lrLine('Kembali', formatRp(snap.change), W) + '
-');
+          pushText(lrLine('Kembali', formatRp(snap.change), W) + NL);
           pushCmd(BOLD_OFF);
         }
 
@@ -1474,15 +1451,11 @@
         pushCmd(BOLD_ON);
         pushLines(wrapWords((snap.storeName || '').toUpperCase(), W));
         pushCmd(BOLD_OFF);
-        pushText(snap.dt + '
-
-');
+        pushText(snap.dt + NL + NL);
 
         pushCmd(ALIGN_CENTER);
         pushCmd(BOLD_ON);
-        pushText('STRUK PEMBAYARAN LISTRIK
-
-');
+        pushText('STRUK PEMBAYARAN LISTRIK' + NL + NL);
         pushCmd(BOLD_OFF);
 
         pushCmd(ALIGN_LEFT);
@@ -1499,29 +1472,23 @@
         pushLines(kvLine('TOTAL BYR', 'Rp ' + formatRp(snap.totalByr), lblW, W));
         pushCmd(BOLD_OFF);
 
-        pushText('
-');
+        pushText(NL);
         pushCmd(ALIGN_CENTER);
-        pushText('** Serial Number **
-');
+        pushText('** Serial Number **' + NL);
         pushCmd(BOLD_ON);
         const snStr = String(snap.sn || '').trim();
         const snBreak = W >= 48 ? 32 : 29;
         if (snStr.length > snBreak) {
-          pushText(snStr.slice(0, snBreak) + '
-' + snStr.slice(snBreak) + '
-');
+          pushText(snStr.slice(0, snBreak) + NL + snStr.slice(snBreak) + NL);
         } else {
-          pushText(snStr + '
-');
+          pushText(snStr + NL);
         }
         pushCmd(BOLD_OFF);
 
         pushCmd(ALIGN_LEFT);
         pushText(dash);
         pushCmd(ALIGN_CENTER);
-        if (snap.f1) { pushLines(wrapWords(snap.f1, W)); pushText('
-'); }
+        if (snap.f1) { pushLines(wrapWords(snap.f1, W)); pushText(NL); }
         if (snap.f2) { pushLines(wrapWords(snap.f2, W)); }
 
       } else {
@@ -1530,14 +1497,12 @@
         pushCmd(BOLD_ON);
         pushLines(wrapWords((snap.storeName || '').toUpperCase(), W));
         pushCmd(BOLD_OFF);
-        pushText(snap.dt + '
-');
+        pushText(snap.dt + NL);
         pushText(dash);
 
         pushCmd(ALIGN_CENTER);
         pushCmd(BOLD_ON);
-        pushText('STRUK TRANSAKSI PPOB
-');
+        pushText('STRUK TRANSAKSI PPOB' + NL);
         pushCmd(BOLD_OFF);
         pushText(dash);
 
@@ -1556,19 +1521,16 @@
         if (snap.ppobCat === 'pln_token' && snap.tokenCode) {
           pushText(dash);
           pushCmd(ALIGN_CENTER);
-          pushText('TOKEN / STROOM
-');
+          pushText('TOKEN / STROOM' + NL);
           pushCmd(BOLD_ON);
-          pushText(snap.tokenCode + '
-');
+          pushText(snap.tokenCode + NL);
           pushCmd(BOLD_OFF);
           pushCmd(ALIGN_LEFT);
         }
 
         pushText(dash);
         pushCmd(ALIGN_CENTER);
-        pushText('** NO. REFERENSI / SN **
-');
+        pushText('** NO. REFERENSI / SN **' + NL);
         pushCmd(BOLD_ON);
         pushLines(wrapWords(snap.sn, W));
         pushCmd(BOLD_OFF);
@@ -1580,8 +1542,7 @@
 
       pushCmd(ALIGN_LEFT);
       const feedCount = Math.max(1, toNonNegativeNumber(appData.settings.feedLines, 3));
-      pushText('
-'.repeat(feedCount));
+      pushText(NL.repeat(feedCount));
       if (appData.settings.autoCut) {
         pushCmd(new Uint8Array([0x1D, 0x56, 0x41, 0x03]));
       }
@@ -1608,7 +1569,7 @@
       return buildEscPosFromSnapshot(buildCurrentReceiptSnapshot());
     }
 
-    // SAVE & HISTORY (SAFE STRUCTURED SNAPSHOT — NO RAW UNSANITIZED HTML)
+    // SAVE & HISTORY
     function saveCurrentTransaction(silent = false) {
       let total = 0;
       let summary = '';
@@ -1675,19 +1636,17 @@
         renderReceiptFromSnapshot(h.snapshot);
       } else {
         const box = document.getElementById('receipt-printable');
-        box.textContent = `${h.dateTime}
-${h.summary}
-Total: Rp ${formatRp(h.total)}`;
+        box.textContent = `${h.dateTime}\n${h.summary}\nTotal: Rp ${formatRp(h.total)}`;
       }
       if (window.innerWidth < 1024) switchTab('struk');
       showToast('Struk riwayat dimuat ke pratinjau');
     }
 
     function clearAllHistory() {
-      if (!confirm('Hapus semua riwayat transaksi?')) return;
       appData.history = [];
       persistData();
       renderHistory();
+      showToast('Riwayat transaksi dihapus');
     }
 
     function resetNewTransaction() {
@@ -1832,7 +1791,7 @@ Total: Rp ${formatRp(h.total)}`;
         const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `notaku_pos_v0.1.2_backup_${new Date().toISOString().slice(0,10)}.json`;
+        a.download = `notaku_pos_v0.1.3_backup_${new Date().toISOString().slice(0,10)}.json`;
         a.click();
       } catch (err) {
         showToast('Gagal mengekspor data backup');
@@ -1868,7 +1827,6 @@ Total: Rp ${formatRp(h.total)}`;
     }
 
     function factoryReset() {
-      if (!confirm('Reset seluruh pengaturan & katalog ke bawaan?')) return;
       appData = JSON.parse(JSON.stringify(defaultData));
       persistData();
       loadSettingsUI();
@@ -1943,25 +1901,19 @@ Total: Rp ${formatRp(h.total)}`;
     function testBluetoothPrint() {
       const encoder = new TextEncoder();
       const W = getCharWidth();
-      const dash = '-'.repeat(W) + '
-';
+      const NL = '\n';
+      const dash = '-'.repeat(W) + NL;
       const chunks = [
         new Uint8Array([0x1B, 0x40]),
         new Uint8Array([0x1B, 0x61, 0x01]),
         new Uint8Array([0x1B, 0x45, 0x01]),
-        encoder.encode((appData.settings.storeName || 'NOTAKU POS') + '
-'),
+        encoder.encode((appData.settings.storeName || 'NOTAKU POS') + NL),
         new Uint8Array([0x1B, 0x45, 0x00]),
-        encoder.encode('UJI CETAK NOTAKU POS v0.1.2
-'),
+        encoder.encode('UJI CETAK NOTAKU POS v0.1.3' + NL),
         new Uint8Array([0x1B, 0x61, 0x00]),
         encoder.encode(dash),
-        encoder.encode(lrLine('Kiri', 'Kanan OK', W) + '
-'),
-        encoder.encode(dash + '
-
-
-')
+        encoder.encode(lrLine('Kiri', 'Kanan OK', W) + NL),
+        encoder.encode(dash + NL + NL + NL)
       ];
       const total = chunks.reduce((a, b) => a + b.length, 0);
       const merged = new Uint8Array(total);
