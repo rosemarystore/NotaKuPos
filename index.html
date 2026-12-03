@@ -2,24 +2,46 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2563eb" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="NotaKu POS v0.1" />
-  <title>NotaKu POS v0.1 — Kasir Toko & Loket PPOB</title>
+  <meta name="apple-mobile-web-app-title" content="NotaKu POS" />
+  <title>NotaKu POS v0.1.2 — Kasir Toko & Loket PPOB</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
-    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; -webkit-tap-highlight-color: transparent; }
+
+    /* Offline CSS Fallback jika Tailwind CDN gagal dimuat */
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hidden { display: none !important; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    input, select {
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      padding: 0.375rem 0.625rem;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
     .font-receipt { font-family: 'JetBrains Mono', 'Courier New', monospace; }
     .paper-58mm { width: 230px; font-size: 11px; line-height: 1.38; }
     .paper-80mm { width: 310px; font-size: 12px; line-height: 1.42; }
     .paper-a5 { width: 420px; font-size: 13px; line-height: 1.48; }
     .paper-a4 { width: 540px; font-size: 14px; line-height: 1.5; }
+
     @media print {
       body * { visibility: hidden !important; }
       #receipt-printable, #receipt-printable * { visibility: visible !important; }
@@ -45,7 +67,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-slate-900 text-base leading-tight">NotaKu POS</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.1.1</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.1.2</span>
           </div>
           <p class="text-[11px] text-slate-500 hidden sm:block">Kasir Toko & Loket PPOB</p>
         </div>
@@ -129,7 +151,7 @@
               <div class="grid grid-cols-12 gap-2">
                 <input type="text" id="manual-item-name" placeholder="Nama barang / jasa" class="col-span-6 sm:col-span-6 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500" />
                 <input type="number" id="manual-item-qty" value="1" min="1" placeholder="Qty" class="col-span-2 sm:col-span-2 border border-slate-200 rounded-xl px-2.5 py-2 text-sm text-center bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500" />
-                <input type="number" id="manual-item-price" placeholder="Harga (Rp)" class="col-span-4 sm:col-span-4 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500" />
+                <input type="number" id="manual-item-price" value="" min="0" placeholder="Harga (Rp)" class="col-span-4 sm:col-span-4 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500" />
               </div>
               <button onclick="addManualItem()" class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
                 + Tambahkan ke Nota
@@ -148,7 +170,7 @@
                 <div>
                   <label class="block text-[11px] font-medium text-slate-500 mb-1">Diskon</label>
                   <div class="flex">
-                    <input type="number" id="discount-val" value="0" min="0" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-l-lg px-2 py-1.5 text-xs bg-slate-50" />
+                    <input type="number" id="discount-val" value="0" min="0" oninput="clampNonNegative(this); renderReceipt()" class="w-full border border-slate-200 rounded-l-lg px-2 py-1.5 text-xs bg-slate-50" />
                     <select id="discount-type" onchange="renderReceipt()" class="border border-l-0 border-slate-200 rounded-r-lg px-1.5 py-1.5 text-xs bg-slate-100">
                       <option value="rp">Rp</option>
                       <option value="pct">%</option>
@@ -157,7 +179,7 @@
                 </div>
                 <div>
                   <label class="block text-[11px] font-medium text-slate-500 mb-1">Pajak / PPN (%)</label>
-                  <input type="number" id="tax-pct" value="0" min="0" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-slate-50" />
+                  <input type="number" id="tax-pct" value="0" min="0" max="100" oninput="clampNonNegative(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-slate-50" />
                 </div>
                 <div class="col-span-2 sm:col-span-1">
                   <label class="block text-[11px] font-medium text-slate-500 mb-1">Metode Bayar</label>
@@ -173,7 +195,7 @@
               <div class="pt-2 border-t border-slate-100 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <label class="text-xs font-semibold text-slate-700">Uang Dibayar (Rp)</label>
-                  <input type="number" id="cash-paid" value="0" min="0" oninput="renderReceipt()" class="w-40 border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-semibold text-right bg-slate-50" />
+                  <input type="number" id="cash-paid" value="0" min="0" oninput="clampNonNegative(this); renderReceipt()" class="w-40 border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-semibold text-right bg-slate-50" />
                 </div>
                 <div class="flex flex-wrap gap-1.5">
                   <button onclick="setExactCash()" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">Uang Pas</button>
@@ -248,7 +270,7 @@
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">BULAN (Jml Bln)</label>
-                  <input type="number" id="pln-bulan" value="1" min="1" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50" />
+                  <input type="number" id="pln-bulan" value="1" min="1" oninput="clampMinOne(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50" />
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">PERIODE (YYYYMM)</label>
@@ -260,11 +282,11 @@
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">TAGIHAN (Rp)</label>
-                  <input type="number" id="pln-tagihan" value="16002" min="0" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold" />
+                  <input type="number" id="pln-tagihan" value="16002" min="0" oninput="clampNonNegative(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold" />
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">ADM LOKET (Rp)</label>
-                  <input type="number" id="pln-admin" value="2998" min="0" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold" />
+                  <input type="number" id="pln-admin" value="2998" min="0" oninput="clampNonNegative(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold" />
                   <div class="flex flex-wrap gap-1 mt-1">
                     <button onclick="setPlnAdmin(2500)" class="text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200">2.500</button>
                     <button onclick="setPlnAdmin(2998)" class="text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200">2.998</button>
@@ -337,11 +359,11 @@
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">Nominal / Tagihan (Rp)</label>
-                  <input type="number" id="ppob-amount" value="50000" min="0" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold" />
+                  <input type="number" id="ppob-amount" value="50000" min="0" oninput="clampNonNegative(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold" />
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">Biaya Admin Loket (Rp)</label>
-                  <input type="number" id="ppob-admin" value="2500" min="0" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold" />
+                  <input type="number" id="ppob-admin" value="2500" min="0" oninput="clampNonNegative(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold" />
                   <div class="flex flex-wrap gap-1 mt-1">
                     <button onclick="setGeneralAdmin(0)" class="text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200">0</button>
                     <button onclick="setGeneralAdmin(2000)" class="text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200">2.000</button>
@@ -362,7 +384,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <input type="text" id="new-menu-name" placeholder="Nama produk / jasa" class="sm:col-span-5 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50" />
               <input type="text" id="new-menu-cat" placeholder="Kategori (mis: Minuman)" class="sm:col-span-3 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50" />
-              <input type="number" id="new-menu-price" placeholder="Harga (Rp)" class="sm:col-span-4 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50" />
+              <input type="number" id="new-menu-price" min="0" placeholder="Harga (Rp)" class="sm:col-span-4 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50" />
             </div>
             <button onclick="addMenuCatalog()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
               + Simpan ke Daftar Menu
@@ -457,7 +479,7 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Spasi Gulung Kertas (Feed Lines)</label>
-                <input type="number" id="set-feed-lines" min="0" max="10" oninput="saveSettings()" class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50" />
+                <input type="number" id="set-feed-lines" min="0" max="10" oninput="clampNonNegative(this); saveSettings()" class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50" />
               </div>
             </div>
             <div class="flex flex-wrap gap-4 text-xs">
@@ -482,7 +504,7 @@
 
           <!-- SUBTAB: CADANGAN DATA -->
           <div id="subtab-data" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4">
-            <h2 class="text-base font-bold text-slate-800">Cadangan & Pemulihan Data (v0.1.1)</h2>
+            <h2 class="text-base font-bold text-slate-800">Cadangan & Pemulihan Data (v0.1.2)</h2>
             <p class="text-xs text-slate-500">Ekspor seluruh katalog menu, identitas toko, dan riwayat transaksi ke file JSON agar aman saat memperbarui aplikasi.</p>
             <div class="flex flex-wrap gap-2">
               <button onclick="exportBackupData()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
@@ -560,14 +582,14 @@
   <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 border border-slate-200">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.1.1</h3>
+        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.1.2</h3>
         <button onclick="closeInstallModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
       </div>
       <div class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
         <p><strong>1. Install Langsung (PWA - Android / iOS / Windows):</strong><br/>
         Buka aplikasi ini melalui GitHub Pages atau server HTTPS, lalu ketuk tombol <strong>+ Install App</strong> di pojok kanan atas atau pilih menu browser <em>"Tambahkan ke Layar Utama" (Add to Home Screen)</em>.</p>
-        <p><strong>2. Pembaruan Cetak Thermal v0.1.1:</strong><br/>
-        Kini perintah cetak <strong>Cetak BT</strong> menggunakan mesin pemformat ESC/POS presisi (rata tengah, tebal, garis putus-putus <code>----</code>, dan rata kiri-kanan 32 kolom untuk 58mm / 48 kolom untuk 80mm) sehingga hasil cetak kertas sama persis dengan pratinjau layar.</p>
+        <p><strong>2. Pembaruan Keamanan & Stabilitas v0.1.2:</strong><br/>
+        Dilengkapi validasi data otomatis, perlindungan anti-XSS pada semua input, strategi <em>network-first</em> Service Worker, ikon PNG 192x192 & 512x512, serta pemformat cetak ESC/POS presisi.</p>
       </div>
       <button onclick="closeInstallModal()" class="w-full py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">Mengerti</button>
     </div>
@@ -599,7 +621,55 @@
       }
     }
 
-    // STATE & STORAGE
+    // =========================================================================
+    // SECURITY & VALIDATION HELPERS
+    // =========================================================================
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeDataUrl(url) {
+      if (typeof url !== 'string') return '';
+      if (/^data:image\/(png|jpeg|jpg|gif|webp|svg\+xml);base64,[a-zA-Z0-9+/=]+$/i.test(url.trim())) {
+        return url.trim();
+      }
+      return '';
+    }
+
+    function toNonNegativeNumber(val, fallback = 0) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n < 0) return fallback;
+      return n;
+    }
+
+    function toPositiveInt(val, fallback = 1) {
+      const n = Math.floor(Number(val));
+      if (!Number.isFinite(n) || n < 1) return fallback;
+      return n;
+    }
+
+    function clampNonNegative(el) {
+      if (!el) return;
+      const v = parseFloat(el.value);
+      if (el.value !== '' && (!Number.isFinite(v) || v < 0)) {
+        el.value = '0';
+      }
+    }
+
+    function clampMinOne(el) {
+      if (!el) return;
+      const v = parseInt(el.value, 10);
+      if (el.value !== '' && (!Number.isFinite(v) || v < 1)) {
+        el.value = '1';
+      }
+    }
+
+    // STATE & STORAGE WITH SAFE SCHEMA VALIDATION & MIGRATION
     const STORAGE_KEY = 'notaku_pos_v0_1_data';
     const defaultData = {
       settings: {
@@ -626,7 +696,72 @@
       history: []
     };
 
-    let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(defaultData));
+    function validateAndMigrateAppData(raw) {
+      const base = JSON.parse(JSON.stringify(defaultData));
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+        return base;
+      }
+
+      if (raw.settings && typeof raw.settings === 'object' && !Array.isArray(raw.settings)) {
+        const rs = raw.settings;
+        const validPapers = ['58mm', '80mm', 'a5', 'a4'];
+        base.settings = {
+          storeName: typeof rs.storeName === 'string' ? rs.storeName.slice(0, 120) : base.settings.storeName,
+          tagline: typeof rs.tagline === 'string' ? rs.tagline.slice(0, 200) : base.settings.tagline,
+          phone: typeof rs.phone === 'string' ? rs.phone.slice(0, 50) : base.settings.phone,
+          npwp: typeof rs.npwp === 'string' ? rs.npwp.slice(0, 60) : '',
+          address: typeof rs.address === 'string' ? rs.address.slice(0, 250) : base.settings.address,
+          footer: typeof rs.footer === 'string' ? rs.footer.slice(0, 250) : base.settings.footer,
+          logo: sanitizeDataUrl(rs.logo),
+          paperSize: validPapers.includes(rs.paperSize) ? rs.paperSize : '58mm',
+          feedLines: Math.min(10, Math.max(0, Math.floor(toNonNegativeNumber(rs.feedLines, 3)))),
+          showLogo: rs.showLogo !== false,
+          autoCut: rs.autoCut !== false
+        };
+      }
+
+      if (Array.isArray(raw.catalog)) {
+        base.catalog = raw.catalog
+          .filter(item => item && typeof item === 'object' && typeof item.name === 'string' && item.name.trim().length > 0)
+          .map((item, idx) => ({
+            id: Number.isFinite(Number(item.id)) ? Number(item.id) : Date.now() + idx,
+            name: String(item.name).trim().slice(0, 120),
+            cat: typeof item.cat === 'string' && item.cat.trim() ? item.cat.trim().slice(0, 50) : 'Umum',
+            price: Math.round(toNonNegativeNumber(item.price, 0))
+          }));
+      }
+
+      if (Array.isArray(raw.history)) {
+        base.history = raw.history
+          .filter(h => h && typeof h === 'object' && typeof h.summary === 'string')
+          .slice(0, 100)
+          .map((h, idx) => ({
+            id: Number.isFinite(Number(h.id)) ? Number(h.id) : Date.now() + idx,
+            mode: h.mode === 'ppob' ? 'ppob' : 'toko',
+            dateTime: typeof h.dateTime === 'string' ? h.dateTime.slice(0, 40) : '',
+            summary: String(h.summary).slice(0, 300),
+            total: Math.round(toNonNegativeNumber(h.total, 0)),
+            snapshot: h.snapshot && typeof h.snapshot === 'object' ? h.snapshot : null,
+            escPos: Array.isArray(h.escPos) ? h.escPos.filter(b => Number.isInteger(b) && b >= 0 && b <= 255) : null
+          }));
+      }
+
+      return base;
+    }
+
+    function loadAppDataSafely() {
+      try {
+        const rawStr = localStorage.getItem(STORAGE_KEY);
+        if (!rawStr) return JSON.parse(JSON.stringify(defaultData));
+        const parsed = JSON.parse(rawStr);
+        return validateAndMigrateAppData(parsed);
+      } catch (err) {
+        console.warn('Data localStorage rusak, menggunakan pengaturan bawaan:', err);
+        return JSON.parse(JSON.stringify(defaultData));
+      }
+    }
+
+    let appData = loadAppDataSafely();
     let activeTab = 'kasir';
     let posMode = 'toko';
     let ppobCat = 'pln_tagihan';
@@ -636,21 +771,30 @@
     let isLiveClock = true;
     let clockInterval = null;
     let btCharacteristic = null;
-    let loadedHistoryEscPos = null; // Stores structured ESC/POS payload if viewing a saved history item
+    let loadedHistoryEntry = null;
 
     function persistData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        return true;
+      } catch (err) {
+        console.error('Gagal menyimpan ke localStorage:', err);
+        showToast('Gagal menyimpan data: memori browser penuh atau mode privat aktif.');
+        return false;
+      }
     }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
+      if (!t) return;
       t.textContent = msg;
       t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 2600);
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
     function formatRp(num) {
-      return Number(num || 0).toLocaleString('id-ID');
+      return Math.max(0, Number(num) || 0).toLocaleString('id-ID');
     }
 
     // CLOCK MANAGEMENT
@@ -665,21 +809,21 @@
       const ss = String(now.getSeconds()).padStart(2, '0');
       document.getElementById('trx-date').value = `${yyyy}-${mm}-${dd}`;
       document.getElementById('trx-time').value = `${hh}:${min}:${ss}`;
-      if (!loadedHistoryEscPos) renderReceipt();
+      if (!loadedHistoryEntry) renderReceipt();
     }
 
     function setManualClock() {
-      loadedHistoryEscPos = null;
+      loadedHistoryEntry = null;
       isLiveClock = false;
       const badge = document.getElementById('clock-badge');
       badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold bg-amber-50 text-amber-700 border border-amber-200';
-      badge.innerHTML = 'Manual';
+      badge.textContent = 'Manual';
       document.getElementById('btn-reset-clock').classList.remove('hidden');
       renderReceipt();
     }
 
     function resetClockToLive() {
-      loadedHistoryEscPos = null;
+      loadedHistoryEntry = null;
       isLiveClock = true;
       const badge = document.getElementById('clock-badge');
       badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
@@ -735,7 +879,7 @@
 
     // MODE SWITCHING (TOKO VS PPOB)
     function setPosMode(mode) {
-      loadedHistoryEscPos = null;
+      loadedHistoryEntry = null;
       posMode = mode;
       const btnToko = document.getElementById('mode-btn-toko');
       const btnPpob = document.getElementById('mode-btn-ppob');
@@ -758,7 +902,7 @@
     }
 
     function setPpobCategory(cat) {
-      loadedHistoryEscPos = null;
+      loadedHistoryEntry = null;
       ppobCat = cat;
       document.querySelectorAll('.ppob-cat-btn').forEach(btn => {
         const active = btn.dataset.ppobCat === cat;
@@ -790,7 +934,7 @@
       renderReceipt();
     }
 
-    // TOKO CART FUNCTIONS
+    // TOKO CART FUNCTIONS (STRICT VALIDATION & XSS-SAFE RENDERING)
     function renderQuickMenu() {
       const q = (document.getElementById('search-menu-kasir').value || '').toLowerCase();
       const grid = document.getElementById('quick-menu-grid');
@@ -800,30 +944,40 @@
         return;
       }
       grid.innerHTML = filtered.map(m => `
-        <button onclick="addCatalogToCart(${m.id})" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-left transition">
-          <div class="text-xs font-semibold text-slate-800 truncate">${m.name}</div>
+        <button onclick="addCatalogToCart(${Number(m.id)})" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-left transition">
+          <div class="text-xs font-semibold text-slate-800 truncate">${escapeHTML(m.name)}</div>
           <div class="text-[11px] font-bold text-blue-600 mt-0.5">Rp ${formatRp(m.price)}</div>
         </button>
       `).join('');
     }
 
     function addCatalogToCart(id) {
-      loadedHistoryEscPos = null;
+      loadedHistoryEntry = null;
       const item = appData.catalog.find(m => m.id === id);
       if (!item) return;
-      const existing = cart.find(c => c.name === item.name && c.price === item.price);
-      if (existing) existing.qty += 1;
-      else cart.push({ id: Date.now(), name: item.name, qty: 1, price: item.price });
+      const safePrice = Math.round(toNonNegativeNumber(item.price, 0));
+      const existing = cart.find(c => c.name === item.name && c.price === safePrice);
+      if (existing) existing.qty = toPositiveInt(existing.qty + 1, 1);
+      else cart.push({ id: Date.now(), name: item.name, qty: 1, price: safePrice });
       renderCart();
     }
 
     function addManualItem() {
-      loadedHistoryEscPos = null;
+      loadedHistoryEntry = null;
       const name = document.getElementById('manual-item-name').value.trim();
-      const qty = parseInt(document.getElementById('manual-item-qty').value) || 1;
-      const price = parseInt(document.getElementById('manual-item-price').value) || 0;
+      const rawQty = parseFloat(document.getElementById('manual-item-qty').value);
+      const rawPrice = parseFloat(document.getElementById('manual-item-price').value);
+
       if (!name) return showToast('Masukkan nama barang/jasa');
-      cart.push({ id: Date.now(), name, qty, price });
+      if (!Number.isFinite(rawQty) || rawQty < 1) return showToast('Jumlah (Qty) minimal 1');
+      if (document.getElementById('manual-item-price').value !== '' && (!Number.isFinite(rawPrice) || rawPrice < 0)) {
+        return showToast('Harga tidak boleh bernilai negatif');
+      }
+
+      const qty = toPositiveInt(rawQty, 1);
+      const price = Math.round(toNonNegativeNumber(rawPrice, 0));
+
+      cart.push({ id: Date.now(), name: name.slice(0, 120), qty, price });
       document.getElementById('manual-item-name').value = '';
       document.getElementById('manual-item-qty').value = '1';
       document.getElementById('manual-item-price').value = '';
@@ -831,46 +985,65 @@
     }
 
     function updateCartQty(idx, delta) {
-      loadedHistoryEscPos = null;
-      cart[idx].qty += delta;
-      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      loadedHistoryEntry = null;
+      if (!cart[idx]) return;
+      const nextQty = Math.floor(Number(cart[idx].qty) || 0) + delta;
+      if (nextQty <= 0) {
+        cart.splice(idx, 1);
+      } else {
+        cart[idx].qty = nextQty;
+      }
       renderCart();
     }
 
     function renderCart() {
-      document.getElementById('cart-count').textContent = cart.reduce((a, b) => a + b.qty, 0);
+      const totalItems = cart.reduce((a, b) => a + toPositiveInt(b.qty, 1), 0);
+      document.getElementById('cart-count').textContent = totalItems;
       const list = document.getElementById('cart-items-list');
       if (!cart.length) {
         list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Keranjang masih kosong</p>`;
       } else {
-        list.innerHTML = cart.map((item, idx) => `
-          <div class="py-2 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0 flex-1">
-              <div class="font-semibold text-slate-800 truncate">${item.name}</div>
-              <div class="text-slate-500">@ Rp ${formatRp(item.price)}</div>
+        list.innerHTML = cart.map((item, idx) => {
+          const safeQty = toPositiveInt(item.qty, 1);
+          const safePrice = toNonNegativeNumber(item.price, 0);
+          return `
+            <div class="py-2 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0 flex-1">
+                <div class="font-semibold text-slate-800 truncate">${escapeHTML(item.name)}</div>
+                <div class="text-slate-500">@ Rp ${formatRp(safePrice)}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold">-</button>
+                <span class="w-6 text-center font-semibold">${safeQty}</span>
+                <button onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold">+</button>
+              </div>
+              <div class="w-20 text-right font-bold text-slate-800">Rp ${formatRp(safeQty * safePrice)}</div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold">-</button>
-              <span class="w-6 text-center font-semibold">${item.qty}</span>
-              <button onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold">+</button>
-            </div>
-            <div class="w-20 text-right font-bold text-slate-800">Rp ${formatRp(item.qty * item.price)}</div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
       renderReceipt();
     }
 
     function calcTokoTotals() {
-      const subtotal = cart.reduce((sum, i) => sum + (i.qty * i.price), 0);
-      const discVal = parseFloat(document.getElementById('discount-val').value) || 0;
+      const subtotal = cart.reduce((sum, i) => {
+        const q = toPositiveInt(i.qty, 1);
+        const p = toNonNegativeNumber(i.price, 0);
+        return sum + (q * p);
+      }, 0);
+
+      const rawDiscVal = toNonNegativeNumber(document.getElementById('discount-val').value, 0);
       const discType = document.getElementById('discount-type').value;
-      const discount = discType === 'pct' ? Math.round(subtotal * (discVal / 100)) : discVal;
+      const effectiveDiscPct = Math.min(100, rawDiscVal);
+      const rawDiscount = discType === 'pct' ? Math.round(subtotal * (effectiveDiscPct / 100)) : Math.round(rawDiscVal);
+      const discount = Math.min(subtotal, Math.max(0, rawDiscount));
+
       const afterDisc = Math.max(0, subtotal - discount);
-      const taxPct = parseFloat(document.getElementById('tax-pct').value) || 0;
-      const tax = Math.round(afterDisc * (taxPct / 100));
-      const grandTotal = afterDisc + tax;
-      const cash = parseFloat(document.getElementById('cash-paid').value) || 0;
+      const taxPct = Math.min(100, toNonNegativeNumber(document.getElementById('tax-pct').value, 0));
+      const tax = Math.max(0, Math.round(afterDisc * (taxPct / 100)));
+      const grandTotal = Math.max(0, afterDisc + tax);
+
+      const cash = Math.round(toNonNegativeNumber(document.getElementById('cash-paid').value, 0));
       const change = Math.max(0, cash - grandTotal);
       return { subtotal, discount, tax, grandTotal, cash, change };
     }
@@ -882,8 +1055,8 @@
     }
 
     function addCash(amount) {
-      const cur = parseFloat(document.getElementById('cash-paid').value) || 0;
-      document.getElementById('cash-paid').value = cur + amount;
+      const cur = toNonNegativeNumber(document.getElementById('cash-paid').value, 0);
+      document.getElementById('cash-paid').value = Math.round(cur + toNonNegativeNumber(amount, 0));
       renderReceipt();
     }
 
@@ -904,7 +1077,7 @@
     }
 
     function fillSamplePlnTagihan() {
-      loadedHistoryEscPos = null;
+      loadedHistoryEntry = null;
       document.getElementById('pln-id-trx').value = '1470181277';
       document.getElementById('pln-idpel').value = '514120252697';
       document.getElementById('pln-nama').value = 'SAILAN';
@@ -919,8 +1092,14 @@
       showToast('Contoh struk listrik diisi');
     }
 
-    function setPlnAdmin(v) { document.getElementById('pln-admin').value = v; renderReceipt(); }
-    function setGeneralAdmin(v) { document.getElementById('ppob-admin').value = v; renderReceipt(); }
+    function setPlnAdmin(v) {
+      document.getElementById('pln-admin').value = Math.round(toNonNegativeNumber(v, 0));
+      renderReceipt();
+    }
+    function setGeneralAdmin(v) {
+      document.getElementById('ppob-admin').value = Math.round(toNonNegativeNumber(v, 0));
+      renderReceipt();
+    }
 
     function generateToken20() {
       let groups = [];
@@ -946,39 +1125,109 @@
       renderReceipt();
     }
 
-    // RENDER RECEIPT PREVIEW (HTML)
-    function renderReceipt() {
-      loadedHistoryEscPos = null;
-      const box = document.getElementById('receipt-printable');
+    // =========================================================================
+    // SNAPSHOT BUILDER & ESCAPED HTML RENDERER (ANTI-XSS)
+    // =========================================================================
+    function buildCurrentReceiptSnapshot() {
       const s = appData.settings;
-      box.className = `bg-white text-slate-900 shadow-md p-4 font-receipt paper-${s.paperSize} transition-all`;
       const dt = getFormattedDateTime();
 
       if (posMode === 'toko') {
-        const { subtotal, discount, tax, grandTotal, cash, change } = calcTokoTotals();
-        const cust = document.getElementById('customer-name').value.trim();
-        const method = document.getElementById('payment-method').value;
+        const totals = calcTokoTotals();
+        return {
+          type: 'toko',
+          paperSize: s.paperSize,
+          storeName: s.storeName,
+          tagline: s.tagline,
+          address: s.address,
+          phone: s.phone,
+          npwp: s.npwp,
+          footer: s.footer,
+          showLogo: s.showLogo,
+          logo: sanitizeDataUrl(s.logo),
+          dt,
+          cust: document.getElementById('customer-name').value.trim(),
+          method: document.getElementById('payment-method').value,
+          items: cart.map(i => ({
+            name: i.name,
+            qty: toPositiveInt(i.qty, 1),
+            price: Math.round(toNonNegativeNumber(i.price, 0))
+          })),
+          ...totals
+        };
+      } else if (ppobCat === 'pln_tagihan') {
+        const tagihan = Math.round(toNonNegativeNumber(document.getElementById('pln-tagihan').value, 0));
+        const admin = Math.round(toNonNegativeNumber(document.getElementById('pln-admin').value, 0));
+        return {
+          type: 'pln_tagihan',
+          paperSize: s.paperSize,
+          storeName: s.storeName,
+          dt,
+          idTrx: document.getElementById('pln-id-trx').value,
+          idpel: document.getElementById('pln-idpel').value,
+          nama: document.getElementById('pln-nama').value,
+          tarif: document.getElementById('pln-tarif').value,
+          bulan: toPositiveInt(document.getElementById('pln-bulan').value, 1),
+          periode: document.getElementById('pln-periode').value,
+          stand: document.getElementById('pln-stand').value,
+          tagihan,
+          admin,
+          totalByr: tagihan + admin,
+          sn: document.getElementById('pln-sn').value.trim(),
+          f1: document.getElementById('pln-footer1').value,
+          f2: document.getElementById('pln-footer2').value
+        };
+      } else {
+        const amt = Math.round(toNonNegativeNumber(document.getElementById('ppob-amount').value, 0));
+        const adm = Math.round(toNonNegativeNumber(document.getElementById('ppob-admin').value, 0));
+        return {
+          type: 'ppob_general',
+          ppobCat,
+          paperSize: s.paperSize,
+          storeName: s.storeName,
+          footer: s.footer,
+          dt,
+          prod: document.getElementById('ppob-product').value,
+          target: document.getElementById('ppob-target').value,
+          custName: document.getElementById('ppob-cust-name').value,
+          status: document.getElementById('ppob-status').value,
+          tokenCode: document.getElementById('ppob-token-code').value,
+          kwh: document.getElementById('ppob-kwh').value,
+          sn: document.getElementById('ppob-sn').value,
+          amt,
+          adm,
+          tot: amt + adm
+        };
+      }
+    }
 
+    function renderReceiptFromSnapshot(snap) {
+      const box = document.getElementById('receipt-printable');
+      const paper = ['58mm', '80mm', 'a5', 'a4'].includes(snap.paperSize) ? snap.paperSize : appData.settings.paperSize;
+      box.className = `bg-white text-slate-900 shadow-md p-4 font-receipt paper-${paper} transition-all`;
+
+      if (snap.type === 'toko') {
+        const safeLogo = sanitizeDataUrl(snap.logo);
         box.innerHTML = `
           <div class="text-center space-y-0.5 mb-2">
-            ${s.showLogo && s.logo ? `<img src="${s.logo}" class="h-10 mx-auto mb-1 object-contain" />` : ''}
-            <div class="font-bold text-sm uppercase">${s.storeName}</div>
-            ${s.tagline ? `<div class="text-[10px]">${s.tagline}</div>` : ''}
-            ${s.address ? `<div class="text-[10px]">${s.address}</div>` : ''}
-            ${s.phone ? `<div class="text-[10px]">Telp: ${s.phone}</div>` : ''}
-            ${s.npwp ? `<div class="text-[10px]">NPWP/NIB: ${s.npwp}</div>` : ''}
+            ${snap.showLogo && safeLogo ? `<img src="${safeLogo}" class="h-10 mx-auto mb-1 object-contain" />` : ''}
+            <div class="font-bold text-sm uppercase">${escapeHTML(snap.storeName)}</div>
+            ${snap.tagline ? `<div class="text-[10px]">${escapeHTML(snap.tagline)}</div>` : ''}
+            ${snap.address ? `<div class="text-[10px]">${escapeHTML(snap.address)}</div>` : ''}
+            ${snap.phone ? `<div class="text-[10px]">Telp: ${escapeHTML(snap.phone)}</div>` : ''}
+            ${snap.npwp ? `<div class="text-[10px]">NPWP/NIB: ${escapeHTML(snap.npwp)}</div>` : ''}
           </div>
           <div class="border-t border-dashed border-slate-400 my-1.5"></div>
           <div class="text-[10px] space-y-0.5">
-            <div class="flex justify-between"><span>Waktu</span><span>${dt}</span></div>
-            ${cust ? `<div class="flex justify-between"><span>Pelanggan</span><span>${cust}</span></div>` : ''}
-            <div class="flex justify-between"><span>Bayar</span><span>${method}</span></div>
+            <div class="flex justify-between"><span>Waktu</span><span>${escapeHTML(snap.dt)}</span></div>
+            ${snap.cust ? `<div class="flex justify-between"><span>Pelanggan</span><span>${escapeHTML(snap.cust)}</span></div>` : ''}
+            <div class="flex justify-between"><span>Bayar</span><span>${escapeHTML(snap.method)}</span></div>
           </div>
           <div class="border-t border-dashed border-slate-400 my-1.5"></div>
           <div class="space-y-1.5">
-            ${cart.map(i => `
+            ${(snap.items || []).map(i => `
               <div>
-                <div class="font-semibold">${i.name}</div>
+                <div class="font-semibold">${escapeHTML(i.name)}</div>
                 <div class="flex justify-between text-[11px]">
                   <span>${i.qty} x ${formatRp(i.price)}</span>
                   <span>${formatRp(i.qty * i.price)}</span>
@@ -988,116 +1237,98 @@
           </div>
           <div class="border-t border-dashed border-slate-400 my-1.5"></div>
           <div class="space-y-0.5 text-[11px]">
-            <div class="flex justify-between"><span>Subtotal</span><span>${formatRp(subtotal)}</span></div>
-            ${discount > 0 ? `<div class="flex justify-between"><span>Diskon</span><span>-${formatRp(discount)}</span></div>` : ''}
-            ${tax > 0 ? `<div class="flex justify-between"><span>Pajak</span><span>${formatRp(tax)}</span></div>` : ''}
+            <div class="flex justify-between"><span>Subtotal</span><span>${formatRp(snap.subtotal)}</span></div>
+            ${snap.discount > 0 ? `<div class="flex justify-between"><span>Diskon</span><span>-${formatRp(snap.discount)}</span></div>` : ''}
+            ${snap.tax > 0 ? `<div class="flex justify-between"><span>Pajak</span><span>${formatRp(snap.tax)}</span></div>` : ''}
             <div class="flex justify-between font-bold text-xs pt-1 border-t border-slate-300">
-              <span>TOTAL</span><span>Rp ${formatRp(grandTotal)}</span>
+              <span>TOTAL</span><span>Rp ${formatRp(snap.grandTotal)}</span>
             </div>
-            ${cash > 0 ? `
-              <div class="flex justify-between pt-0.5"><span>Dibayar</span><span>${formatRp(cash)}</span></div>
-              <div class="flex justify-between font-semibold"><span>Kembali</span><span>${formatRp(change)}</span></div>
+            ${snap.cash > 0 ? `
+              <div class="flex justify-between pt-0.5"><span>Dibayar</span><span>${formatRp(snap.cash)}</span></div>
+              <div class="flex justify-between font-semibold"><span>Kembali</span><span>${formatRp(snap.change)}</span></div>
             ` : ''}
           </div>
           <div class="border-t border-dashed border-slate-400 my-2"></div>
-          <div class="text-center text-[10px] whitespace-pre-line">${s.footer || ''}</div>
+          <div class="text-center text-[10px] whitespace-pre-line">${escapeHTML(snap.footer || '')}</div>
         `;
-      } else if (ppobCat === 'pln_tagihan') {
-        const idTrx = document.getElementById('pln-id-trx').value;
-        const idpel = document.getElementById('pln-idpel').value;
-        const nama = document.getElementById('pln-nama').value;
-        const tarif = document.getElementById('pln-tarif').value;
-        const bulan = document.getElementById('pln-bulan').value;
-        const periode = document.getElementById('pln-periode').value;
-        const stand = document.getElementById('pln-stand').value;
-        const tagihan = parseInt(document.getElementById('pln-tagihan').value) || 0;
-        const admin = parseInt(document.getElementById('pln-admin').value) || 0;
-        const totalByr = tagihan + admin;
-        const sn = document.getElementById('pln-sn').value.trim();
-        const snLine1 = sn.slice(0, 29);
-        const snLine2 = sn.slice(29);
-        const f1 = document.getElementById('pln-footer1').value;
-        const f2 = document.getElementById('pln-footer2').value;
-
+      } else if (snap.type === 'pln_tagihan') {
+        const snClean = String(snap.sn || '').trim();
+        const snLine1 = snClean.slice(0, 29);
+        const snLine2 = snClean.slice(29);
         box.innerHTML = `
           <div class="text-left leading-tight mb-3">
-            <div class="font-semibold uppercase">${s.storeName}</div>
-            <div>${dt}</div>
+            <div class="font-semibold uppercase">${escapeHTML(snap.storeName)}</div>
+            <div>${escapeHTML(snap.dt)}</div>
           </div>
           <div class="text-center font-bold tracking-wide my-3 text-xs">
             STRUK PEMBAYARAN LISTRIK
           </div>
           <table class="w-full text-left border-collapse">
             <tbody>
-              <tr><td class="w-24 py-0.5">ID TRX</td><td class="w-3">:</td><td>${idTrx}</td></tr>
-              <tr><td class="py-0.5">ID Pelanggar</td><td>:</td><td>${idpel}</td></tr>
-              <tr><td class="py-0.5">NAMA</td><td>:</td><td>${nama}</td></tr>
-              <tr><td class="py-0.5">TARIF DAYA</td><td>:</td><td>${tarif}</td></tr>
-              <tr><td class="py-0.5">BULAN</td><td>:</td><td>${bulan}</td></tr>
-              <tr><td class="py-0.5">PERIODE</td><td>:</td><td>${periode}</td></tr>
-              <tr><td class="py-0.5">STAND MTR</td><td>:</td><td>${stand}</td></tr>
-              <tr><td class="py-0.5">TAGIHAN</td><td>:</td><td>${formatRp(tagihan)}</td></tr>
-              <tr><td class="py-0.5">ADM LOKET</td><td>:</td><td>${formatRp(admin)}</td></tr>
-              <tr><td class="py-0.5 font-semibold">TOTAL BYR</td><td>:</td><td class="font-semibold">Rp ${formatRp(totalByr)}</td></tr>
+              <tr><td class="w-24 py-0.5">ID TRX</td><td class="w-3">:</td><td>${escapeHTML(snap.idTrx)}</td></tr>
+              <tr><td class="py-0.5">ID Pelanggar</td><td>:</td><td>${escapeHTML(snap.idpel)}</td></tr>
+              <tr><td class="py-0.5">NAMA</td><td>:</td><td>${escapeHTML(snap.nama)}</td></tr>
+              <tr><td class="py-0.5">TARIF DAYA</td><td>:</td><td>${escapeHTML(snap.tarif)}</td></tr>
+              <tr><td class="py-0.5">BULAN</td><td>:</td><td>${escapeHTML(snap.bulan)}</td></tr>
+              <tr><td class="py-0.5">PERIODE</td><td>:</td><td>${escapeHTML(snap.periode)}</td></tr>
+              <tr><td class="py-0.5">STAND MTR</td><td>:</td><td>${escapeHTML(snap.stand)}</td></tr>
+              <tr><td class="py-0.5">TAGIHAN</td><td>:</td><td>${formatRp(snap.tagihan)}</td></tr>
+              <tr><td class="py-0.5">ADM LOKET</td><td>:</td><td>${formatRp(snap.admin)}</td></tr>
+              <tr><td class="py-0.5 font-semibold">TOTAL BYR</td><td>:</td><td class="font-semibold">Rp ${formatRp(snap.totalByr)}</td></tr>
             </tbody>
           </table>
           <div class="text-center my-3 space-y-1">
             <div class="text-[11px]">** Serial Number **</div>
             <div class="font-bold tracking-tight break-all leading-tight">
-              ${snLine1}${snLine2 ? `<br/>${snLine2}` : ''}
+              ${escapeHTML(snLine1)}${snLine2 ? `<br/>${escapeHTML(snLine2)}` : ''}
             </div>
           </div>
           <div class="border-t border-dashed border-slate-500 my-2"></div>
           <div class="text-center text-[10px] leading-snug space-y-2">
-            <div>${f1}</div>
-            <div>${f2}</div>
+            <div>${escapeHTML(snap.f1)}</div>
+            <div>${escapeHTML(snap.f2)}</div>
           </div>
         `;
       } else {
-        const prod = document.getElementById('ppob-product').value;
-        const target = document.getElementById('ppob-target').value;
-        const custName = document.getElementById('ppob-cust-name').value;
-        const status = document.getElementById('ppob-status').value;
-        const tokenCode = document.getElementById('ppob-token-code').value;
-        const kwh = document.getElementById('ppob-kwh').value;
-        const sn = document.getElementById('ppob-sn').value;
-        const amt = parseInt(document.getElementById('ppob-amount').value) || 0;
-        const adm = parseInt(document.getElementById('ppob-admin').value) || 0;
-        const tot = amt + adm;
-
         box.innerHTML = `
           <div class="text-left leading-tight mb-2">
-            <div class="font-bold uppercase">${s.storeName}</div>
-            <div class="text-[10px]">${dt}</div>
+            <div class="font-bold uppercase">${escapeHTML(snap.storeName)}</div>
+            <div class="text-[10px]">${escapeHTML(snap.dt)}</div>
           </div>
           <div class="border-t border-dashed border-slate-400 my-1.5"></div>
           <div class="text-center font-bold text-xs my-1.5">STRUK TRANSAKSI PPOB</div>
           <table class="w-full text-left text-[11px]">
             <tbody>
-              <tr><td class="w-24 py-0.5">PRODUK</td><td class="w-3">:</td><td class="font-semibold">${prod}</td></tr>
-              <tr><td class="py-0.5">NO TUJUAN</td><td>:</td><td>${target}</td></tr>
-              ${custName ? `<tr><td class="py-0.5">NAMA</td><td>:</td><td>${custName}</td></tr>` : ''}
-              ${ppobCat === 'pln_token' && kwh ? `<tr><td class="py-0.5">TARIF/KWH</td><td>:</td><td>${kwh}</td></tr>` : ''}
-              <tr><td class="py-0.5">STATUS</td><td>:</td><td class="font-bold">${status}</td></tr>
-              <tr><td class="py-0.5">NOMINAL</td><td>:</td><td>Rp ${formatRp(amt)}</td></tr>
-              <tr><td class="py-0.5">ADM LOKET</td><td>:</td><td>Rp ${formatRp(adm)}</td></tr>
-              <tr><td class="py-0.5 font-bold">TOTAL BYR</td><td>:</td><td class="font-bold">Rp ${formatRp(tot)}</td></tr>
+              <tr><td class="w-24 py-0.5">PRODUK</td><td class="w-3">:</td><td class="font-semibold">${escapeHTML(snap.prod)}</td></tr>
+              <tr><td class="py-0.5">NO TUJUAN</td><td>:</td><td>${escapeHTML(snap.target)}</td></tr>
+              ${snap.custName ? `<tr><td class="py-0.5">NAMA</td><td>:</td><td>${escapeHTML(snap.custName)}</td></tr>` : ''}
+              ${snap.ppobCat === 'pln_token' && snap.kwh ? `<tr><td class="py-0.5">TARIF/KWH</td><td>:</td><td>${escapeHTML(snap.kwh)}</td></tr>` : ''}
+              <tr><td class="py-0.5">STATUS</td><td>:</td><td class="font-bold">${escapeHTML(snap.status)}</td></tr>
+              <tr><td class="py-0.5">NOMINAL</td><td>:</td><td>Rp ${formatRp(snap.amt)}</td></tr>
+              <tr><td class="py-0.5">ADM LOKET</td><td>:</td><td>Rp ${formatRp(snap.adm)}</td></tr>
+              <tr><td class="py-0.5 font-bold">TOTAL BYR</td><td>:</td><td class="font-bold">Rp ${formatRp(snap.tot)}</td></tr>
             </tbody>
           </table>
-          ${ppobCat === 'pln_token' && tokenCode ? `
+          ${snap.ppobCat === 'pln_token' && snap.tokenCode ? `
             <div class="my-2.5 p-2 border border-dashed border-slate-500 text-center">
               <div class="text-[10px]">TOKEN / STROOM</div>
-              <div class="font-bold text-xs tracking-wider mt-0.5">${tokenCode}</div>
+              <div class="font-bold text-xs tracking-wider mt-0.5">${escapeHTML(snap.tokenCode)}</div>
             </div>
           ` : ''}
           <div class="text-center my-2 text-[10px]">
             <div>** NO. REFERENSI / SN **</div>
-            <div class="font-bold break-all">${sn}</div>
+            <div class="font-bold break-all">${escapeHTML(snap.sn)}</div>
           </div>
           <div class="border-t border-dashed border-slate-400 my-2"></div>
-          <div class="text-center text-[10px]">${s.footer || 'Simpan struk ini sebagai bukti pembayaran sah.'}</div>
+          <div class="text-center text-[10px]">${escapeHTML(snap.footer || 'Simpan struk ini sebagai bukti pembayaran sah.')}</div>
         `;
       }
+    }
+
+    function renderReceipt() {
+      loadedHistoryEntry = null;
+      const snap = buildCurrentReceiptSnapshot();
+      renderReceiptFromSnapshot(snap);
     }
 
     // =========================================================================
@@ -1154,18 +1385,13 @@
       return valLines.map((vl, idx) => idx === 0 ? prefix + vl : ' '.repeat(prefix.length) + vl);
     }
 
-    function buildCurrentEscPosBytes() {
-      if (loadedHistoryEscPos) {
-        return new Uint8Array(loadedHistoryEscPos);
-      }
-
+    function buildEscPosFromSnapshot(snap) {
       const encoder = new TextEncoder();
       const chunks = [];
       const W = getCharWidth();
       const dash = '-'.repeat(W) + '
 ';
 
-      // ESC/POS Command Constants
       const CMD_INIT = new Uint8Array([0x1B, 0x40]);
       const ALIGN_LEFT = new Uint8Array([0x1B, 0x61, 0x00]);
       const ALIGN_CENTER = new Uint8Array([0x1B, 0x61, 0x01]);
@@ -1179,42 +1405,33 @@
 
       pushCmd(CMD_INIT);
 
-      const s = appData.settings;
-      const dt = getFormattedDateTime();
-
-      if (posMode === 'toko') {
-        const { subtotal, discount, tax, grandTotal, cash, change } = calcTokoTotals();
-        const cust = document.getElementById('customer-name').value.trim();
-        const method = document.getElementById('payment-method').value;
-
-        // Centered Header
+      if (snap.type === 'toko') {
         pushCmd(ALIGN_CENTER);
         pushCmd(BOLD_ON);
-        pushLines(wrapWords((s.storeName || '').toUpperCase(), W));
+        pushLines(wrapWords((snap.storeName || '').toUpperCase(), W));
         pushCmd(BOLD_OFF);
-        if (s.tagline) pushLines(wrapWords(s.tagline, W));
-        if (s.address) pushLines(wrapWords(s.address, W));
-        if (s.phone) pushLines(wrapWords('Telp: ' + s.phone, W));
-        if (s.npwp) pushLines(wrapWords('NPWP/NIB: ' + s.npwp, W));
+        if (snap.tagline) pushLines(wrapWords(snap.tagline, W));
+        if (snap.address) pushLines(wrapWords(snap.address, W));
+        if (snap.phone) pushLines(wrapWords('Telp: ' + snap.phone, W));
+        if (snap.npwp) pushLines(wrapWords('NPWP/NIB: ' + snap.npwp, W));
 
         pushCmd(ALIGN_LEFT);
         pushText(dash);
-        pushText(lrLine('Waktu', dt, W) + '
+        pushText(lrLine('Waktu', snap.dt, W) + '
 ');
-        if (cust) pushText(lrLine('Pelanggan', cust, W) + '
+        if (snap.cust) pushText(lrLine('Pelanggan', snap.cust, W) + '
 ');
-        pushText(lrLine('Bayar', method, W) + '
+        pushText(lrLine('Bayar', snap.method, W) + '
 ');
         pushText(dash);
 
-        // Items
-        if (!cart.length) {
+        if (!snap.items || !snap.items.length) {
           pushCmd(ALIGN_CENTER);
           pushText('-- Belum ada item --
 ');
           pushCmd(ALIGN_LEFT);
         } else {
-          cart.forEach(i => {
+          snap.items.forEach(i => {
             pushCmd(BOLD_ON);
             pushLines(wrapWords(i.name, W));
             pushCmd(BOLD_OFF);
@@ -1224,54 +1441,40 @@
         }
 
         pushText(dash);
-        pushText(lrLine('Subtotal', formatRp(subtotal), W) + '
+        pushText(lrLine('Subtotal', formatRp(snap.subtotal), W) + '
 ');
-        if (discount > 0) pushText(lrLine('Diskon', '-' + formatRp(discount), W) + '
+        if (snap.discount > 0) pushText(lrLine('Diskon', '-' + formatRp(snap.discount), W) + '
 ');
-        if (tax > 0) pushText(lrLine('Pajak', formatRp(tax), W) + '
+        if (snap.tax > 0) pushText(lrLine('Pajak', formatRp(snap.tax), W) + '
 ');
 
         pushCmd(BOLD_ON);
-        pushText(lrLine('TOTAL', 'Rp ' + formatRp(grandTotal), W) + '
+        pushText(lrLine('TOTAL', 'Rp ' + formatRp(snap.grandTotal), W) + '
 ');
         pushCmd(BOLD_OFF);
 
-        if (cash > 0) {
-          pushText(lrLine('Dibayar', formatRp(cash), W) + '
+        if (snap.cash > 0) {
+          pushText(lrLine('Dibayar', formatRp(snap.cash), W) + '
 ');
           pushCmd(BOLD_ON);
-          pushText(lrLine('Kembali', formatRp(change), W) + '
+          pushText(lrLine('Kembali', formatRp(snap.change), W) + '
 ');
           pushCmd(BOLD_OFF);
         }
 
         pushText(dash);
-        if (s.footer) {
+        if (snap.footer) {
           pushCmd(ALIGN_CENTER);
-          pushLines(wrapWords(s.footer, W));
+          pushLines(wrapWords(snap.footer, W));
         }
 
-      } else if (ppobCat === 'pln_tagihan') {
-        const idTrx = document.getElementById('pln-id-trx').value;
-        const idpel = document.getElementById('pln-idpel').value;
-        const nama = document.getElementById('pln-nama').value;
-        const tarif = document.getElementById('pln-tarif').value;
-        const bulan = document.getElementById('pln-bulan').value;
-        const periode = document.getElementById('pln-periode').value;
-        const stand = document.getElementById('pln-stand').value;
-        const tagihan = parseInt(document.getElementById('pln-tagihan').value) || 0;
-        const admin = parseInt(document.getElementById('pln-admin').value) || 0;
-        const totalByr = tagihan + admin;
-        const sn = document.getElementById('pln-sn').value.trim();
-        const f1 = document.getElementById('pln-footer1').value;
-        const f2 = document.getElementById('pln-footer2').value;
+      } else if (snap.type === 'pln_tagihan') {
         const lblW = W >= 48 ? 15 : 13;
-
         pushCmd(ALIGN_LEFT);
         pushCmd(BOLD_ON);
-        pushLines(wrapWords((s.storeName || '').toUpperCase(), W));
+        pushLines(wrapWords((snap.storeName || '').toUpperCase(), W));
         pushCmd(BOLD_OFF);
-        pushText(dt + '
+        pushText(snap.dt + '
 
 ');
 
@@ -1283,17 +1486,17 @@
         pushCmd(BOLD_OFF);
 
         pushCmd(ALIGN_LEFT);
-        pushLines(kvLine('ID TRX', idTrx, lblW, W));
-        pushLines(kvLine('ID Pelanggar', idpel, lblW, W));
-        pushLines(kvLine('NAMA', nama, lblW, W));
-        pushLines(kvLine('TARIF DAYA', tarif, lblW, W));
-        pushLines(kvLine('BULAN', bulan, lblW, W));
-        pushLines(kvLine('PERIODE', periode, lblW, W));
-        pushLines(kvLine('STAND MTR', stand, lblW, W));
-        pushLines(kvLine('TAGIHAN', formatRp(tagihan), lblW, W));
-        pushLines(kvLine('ADM LOKET', formatRp(admin), lblW, W));
+        pushLines(kvLine('ID TRX', snap.idTrx, lblW, W));
+        pushLines(kvLine('ID Pelanggar', snap.idpel, lblW, W));
+        pushLines(kvLine('NAMA', snap.nama, lblW, W));
+        pushLines(kvLine('TARIF DAYA', snap.tarif, lblW, W));
+        pushLines(kvLine('BULAN', snap.bulan, lblW, W));
+        pushLines(kvLine('PERIODE', snap.periode, lblW, W));
+        pushLines(kvLine('STAND MTR', snap.stand, lblW, W));
+        pushLines(kvLine('TAGIHAN', formatRp(snap.tagihan), lblW, W));
+        pushLines(kvLine('ADM LOKET', formatRp(snap.admin), lblW, W));
         pushCmd(BOLD_ON);
-        pushLines(kvLine('TOTAL BYR', 'Rp ' + formatRp(totalByr), lblW, W));
+        pushLines(kvLine('TOTAL BYR', 'Rp ' + formatRp(snap.totalByr), lblW, W));
         pushCmd(BOLD_OFF);
 
         pushText('
@@ -1302,13 +1505,14 @@
         pushText('** Serial Number **
 ');
         pushCmd(BOLD_ON);
+        const snStr = String(snap.sn || '').trim();
         const snBreak = W >= 48 ? 32 : 29;
-        if (sn.length > snBreak) {
-          pushText(sn.slice(0, snBreak) + '
-' + sn.slice(snBreak) + '
+        if (snStr.length > snBreak) {
+          pushText(snStr.slice(0, snBreak) + '
+' + snStr.slice(snBreak) + '
 ');
         } else {
-          pushText(sn + '
+          pushText(snStr + '
 ');
         }
         pushCmd(BOLD_OFF);
@@ -1316,28 +1520,17 @@
         pushCmd(ALIGN_LEFT);
         pushText(dash);
         pushCmd(ALIGN_CENTER);
-        if (f1) { pushLines(wrapWords(f1, W)); pushText('
+        if (snap.f1) { pushLines(wrapWords(snap.f1, W)); pushText('
 '); }
-        if (f2) { pushLines(wrapWords(f2, W)); }
+        if (snap.f2) { pushLines(wrapWords(snap.f2, W)); }
 
       } else {
-        const prod = document.getElementById('ppob-product').value;
-        const target = document.getElementById('ppob-target').value;
-        const custName = document.getElementById('ppob-cust-name').value;
-        const status = document.getElementById('ppob-status').value;
-        const tokenCode = document.getElementById('ppob-token-code').value;
-        const kwh = document.getElementById('ppob-kwh').value;
-        const sn = document.getElementById('ppob-sn').value;
-        const amt = parseInt(document.getElementById('ppob-amount').value) || 0;
-        const adm = parseInt(document.getElementById('ppob-admin').value) || 0;
-        const tot = amt + adm;
         const lblW = W >= 48 ? 14 : 11;
-
         pushCmd(ALIGN_LEFT);
         pushCmd(BOLD_ON);
-        pushLines(wrapWords((s.storeName || '').toUpperCase(), W));
+        pushLines(wrapWords((snap.storeName || '').toUpperCase(), W));
         pushCmd(BOLD_OFF);
-        pushText(dt + '
+        pushText(snap.dt + '
 ');
         pushText(dash);
 
@@ -1349,24 +1542,24 @@
         pushText(dash);
 
         pushCmd(ALIGN_LEFT);
-        pushLines(kvLine('PRODUK', prod, lblW, W));
-        pushLines(kvLine('NO TUJUAN', target, lblW, W));
-        if (custName) pushLines(kvLine('NAMA', custName, lblW, W));
-        if (ppobCat === 'pln_token' && kwh) pushLines(kvLine('TARIF/KWH', kwh, lblW, W));
-        pushLines(kvLine('STATUS', status, lblW, W));
-        pushLines(kvLine('NOMINAL', 'Rp ' + formatRp(amt), lblW, W));
-        pushLines(kvLine('ADM LOKET', 'Rp ' + formatRp(adm), lblW, W));
+        pushLines(kvLine('PRODUK', snap.prod, lblW, W));
+        pushLines(kvLine('NO TUJUAN', snap.target, lblW, W));
+        if (snap.custName) pushLines(kvLine('NAMA', snap.custName, lblW, W));
+        if (snap.ppobCat === 'pln_token' && snap.kwh) pushLines(kvLine('TARIF/KWH', snap.kwh, lblW, W));
+        pushLines(kvLine('STATUS', snap.status, lblW, W));
+        pushLines(kvLine('NOMINAL', 'Rp ' + formatRp(snap.amt), lblW, W));
+        pushLines(kvLine('ADM LOKET', 'Rp ' + formatRp(snap.adm), lblW, W));
         pushCmd(BOLD_ON);
-        pushLines(kvLine('TOTAL BYR', 'Rp ' + formatRp(tot), lblW, W));
+        pushLines(kvLine('TOTAL BYR', 'Rp ' + formatRp(snap.tot), lblW, W));
         pushCmd(BOLD_OFF);
 
-        if (ppobCat === 'pln_token' && tokenCode) {
+        if (snap.ppobCat === 'pln_token' && snap.tokenCode) {
           pushText(dash);
           pushCmd(ALIGN_CENTER);
           pushText('TOKEN / STROOM
 ');
           pushCmd(BOLD_ON);
-          pushText(tokenCode + '
+          pushText(snap.tokenCode + '
 ');
           pushCmd(BOLD_OFF);
           pushCmd(ALIGN_LEFT);
@@ -1377,20 +1570,19 @@
         pushText('** NO. REFERENSI / SN **
 ');
         pushCmd(BOLD_ON);
-        pushLines(wrapWords(sn, W));
+        pushLines(wrapWords(snap.sn, W));
         pushCmd(BOLD_OFF);
         pushCmd(ALIGN_LEFT);
         pushText(dash);
         pushCmd(ALIGN_CENTER);
-        pushLines(wrapWords(s.footer || 'Simpan struk ini sebagai bukti pembayaran sah.', W));
+        pushLines(wrapWords(snap.footer || 'Simpan struk ini sebagai bukti pembayaran sah.', W));
       }
 
-      // Feed & Auto-Cut
       pushCmd(ALIGN_LEFT);
-      const feedCount = Math.max(1, s.feedLines ?? 3);
+      const feedCount = Math.max(1, toNonNegativeNumber(appData.settings.feedLines, 3));
       pushText('
 '.repeat(feedCount));
-      if (s.autoCut) {
+      if (appData.settings.autoCut) {
         pushCmd(new Uint8Array([0x1D, 0x56, 0x41, 0x03]));
       }
 
@@ -1404,35 +1596,50 @@
       return merged;
     }
 
-    // SAVE & HISTORY
+    function buildCurrentEscPosBytes() {
+      if (loadedHistoryEntry) {
+        if (loadedHistoryEntry.snapshot) {
+          return buildEscPosFromSnapshot(loadedHistoryEntry.snapshot);
+        }
+        if (Array.isArray(loadedHistoryEntry.escPos)) {
+          return new Uint8Array(loadedHistoryEntry.escPos);
+        }
+      }
+      return buildEscPosFromSnapshot(buildCurrentReceiptSnapshot());
+    }
+
+    // SAVE & HISTORY (SAFE STRUCTURED SNAPSHOT — NO RAW UNSANITIZED HTML)
     function saveCurrentTransaction(silent = false) {
       let total = 0;
       let summary = '';
       if (posMode === 'toko') {
         total = calcTokoTotals().grandTotal;
-        summary = cart.map(i => `${i.name} (${i.qty}x)`).join(', ') || 'Nota Toko';
+        summary = cart.map(i => `${i.name} (${toPositiveInt(i.qty, 1)}x)`).join(', ') || 'Nota Toko';
       } else if (ppobCat === 'pln_tagihan') {
-        total = (parseInt(document.getElementById('pln-tagihan').value) || 0) + (parseInt(document.getElementById('pln-admin').value) || 0);
+        total = Math.round(toNonNegativeNumber(document.getElementById('pln-tagihan').value, 0)) +
+                Math.round(toNonNegativeNumber(document.getElementById('pln-admin').value, 0));
         summary = `PLN Tagihan - ${document.getElementById('pln-idpel').value} (${document.getElementById('pln-nama').value})`;
       } else {
-        total = (parseInt(document.getElementById('ppob-amount').value) || 0) + (parseInt(document.getElementById('ppob-admin').value) || 0);
+        total = Math.round(toNonNegativeNumber(document.getElementById('ppob-amount').value, 0)) +
+                Math.round(toNonNegativeNumber(document.getElementById('ppob-admin').value, 0));
         summary = `${document.getElementById('ppob-product').value} - ${document.getElementById('ppob-target').value}`;
       }
 
-      const escPosArray = Array.from(buildCurrentEscPosBytes());
+      const snapshot = buildCurrentReceiptSnapshot();
+      const escPosArray = Array.from(buildEscPosFromSnapshot(snapshot));
 
       appData.history.unshift({
         id: Date.now(),
         mode: posMode,
         dateTime: getFormattedDateTime(),
-        summary,
+        summary: summary.slice(0, 300),
         total,
-        html: document.getElementById('receipt-printable').innerHTML,
+        snapshot,
         escPos: escPosArray
       });
       if (appData.history.length > 100) appData.history.pop();
-      persistData();
-      if (!silent) showToast('Transaksi disimpan ke Riwayat');
+      const ok = persistData();
+      if (!silent && ok) showToast('Transaksi disimpan ke Riwayat');
     }
 
     function renderHistory() {
@@ -1447,13 +1654,13 @@
         <div class="py-3 flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${h.mode === 'ppob' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">${h.mode}</span>
-              <span class="text-slate-400">${h.dateTime}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${h.mode === 'ppob' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">${escapeHTML(h.mode)}</span>
+              <span class="text-slate-400">${escapeHTML(h.dateTime)}</span>
             </div>
-            <div class="font-semibold text-slate-800 truncate mt-1">${h.summary}</div>
+            <div class="font-semibold text-slate-800 truncate mt-1">${escapeHTML(h.summary)}</div>
             <div class="font-bold text-slate-900 mt-0.5">Rp ${formatRp(h.total)}</div>
           </div>
-          <button onclick="reprintHistory(${h.id})" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-semibold">
+          <button onclick="reprintHistory(${Number(h.id)})" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-semibold">
             Lihat / Cetak
           </button>
         </div>
@@ -1463,8 +1670,15 @@
     function reprintHistory(id) {
       const h = appData.history.find(x => x.id === id);
       if (!h) return;
-      document.getElementById('receipt-printable').innerHTML = h.html;
-      loadedHistoryEscPos = h.escPos || null;
+      loadedHistoryEntry = h;
+      if (h.snapshot && typeof h.snapshot === 'object') {
+        renderReceiptFromSnapshot(h.snapshot);
+      } else {
+        const box = document.getElementById('receipt-printable');
+        box.textContent = `${h.dateTime}
+${h.summary}
+Total: Rp ${formatRp(h.total)}`;
+      }
       if (window.innerWidth < 1024) switchTab('struk');
       showToast('Struk riwayat dimuat ke pratinjau');
     }
@@ -1477,7 +1691,7 @@
     }
 
     function resetNewTransaction() {
-      loadedHistoryEscPos = null;
+      loadedHistoryEntry = null;
       resetClockToLive();
       if (posMode === 'toko') {
         cart = [];
@@ -1498,9 +1712,13 @@
     function addMenuCatalog() {
       const name = document.getElementById('new-menu-name').value.trim();
       const cat = document.getElementById('new-menu-cat').value.trim() || 'Umum';
-      const price = parseInt(document.getElementById('new-menu-price').value) || 0;
+      const rawPrice = parseFloat(document.getElementById('new-menu-price').value);
       if (!name) return showToast('Nama menu wajib diisi');
-      appData.catalog.push({ id: Date.now(), name, cat, price });
+      if (document.getElementById('new-menu-price').value !== '' && (!Number.isFinite(rawPrice) || rawPrice < 0)) {
+        return showToast('Harga menu tidak boleh negatif');
+      }
+      const price = Math.round(toNonNegativeNumber(rawPrice, 0));
+      appData.catalog.push({ id: Date.now(), name: name.slice(0, 120), cat: cat.slice(0, 50), price });
       persistData();
       document.getElementById('new-menu-name').value = '';
       document.getElementById('new-menu-price').value = '';
@@ -1522,10 +1740,10 @@
       list.innerHTML = appData.catalog.map(m => `
         <div class="py-2.5 flex items-center justify-between text-xs">
           <div>
-            <div class="font-semibold text-slate-800">${m.name}</div>
-            <div class="text-slate-400">${m.cat} • Rp ${formatRp(m.price)}</div>
+            <div class="font-semibold text-slate-800">${escapeHTML(m.name)}</div>
+            <div class="text-slate-400">${escapeHTML(m.cat)} • Rp ${formatRp(m.price)}</div>
           </div>
-          <button onclick="deleteMenuCatalog(${m.id})" class="text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg font-medium">Hapus</button>
+          <button onclick="deleteMenuCatalog(${Number(m.id)})" class="text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg font-medium">Hapus</button>
         </div>
       `).join('');
     }
@@ -1558,15 +1776,17 @@
 
     function saveSettings() {
       const s = appData.settings;
-      s.storeName = document.getElementById('set-store-name').value;
-      s.tagline = document.getElementById('set-store-tagline').value;
-      s.phone = document.getElementById('set-store-phone').value;
-      s.npwp = document.getElementById('set-store-npwp').value;
-      s.address = document.getElementById('set-store-address').value;
-      s.footer = document.getElementById('set-store-footer').value;
-      s.paperSize = document.getElementById('set-paper-size').value;
+      s.storeName = document.getElementById('set-store-name').value.slice(0, 120);
+      s.tagline = document.getElementById('set-store-tagline').value.slice(0, 200);
+      s.phone = document.getElementById('set-store-phone').value.slice(0, 50);
+      s.npwp = document.getElementById('set-store-npwp').value.slice(0, 60);
+      s.address = document.getElementById('set-store-address').value.slice(0, 250);
+      s.footer = document.getElementById('set-store-footer').value.slice(0, 250);
+      const validPapers = ['58mm', '80mm', 'a5', 'a4'];
+      const chosenPaper = document.getElementById('set-paper-size').value;
+      s.paperSize = validPapers.includes(chosenPaper) ? chosenPaper : '58mm';
       document.getElementById('quick-paper-select').value = s.paperSize;
-      s.feedLines = parseInt(document.getElementById('set-feed-lines').value) || 0;
+      s.feedLines = Math.min(10, Math.max(0, Math.floor(toNonNegativeNumber(document.getElementById('set-feed-lines').value, 3))));
       s.showLogo = document.getElementById('set-show-logo').checked;
       s.autoCut = document.getElementById('set-auto-cut').checked;
       persistData();
@@ -1574,8 +1794,9 @@
     }
 
     function changePaperQuick(val) {
-      appData.settings.paperSize = val;
-      document.getElementById('set-paper-size').value = val;
+      const validPapers = ['58mm', '80mm', 'a5', 'a4'];
+      appData.settings.paperSize = validPapers.includes(val) ? val : '58mm';
+      document.getElementById('set-paper-size').value = appData.settings.paperSize;
       persistData();
       renderReceipt();
     }
@@ -1583,12 +1804,18 @@
     function handleLogoUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
+      if (file.size > 1024 * 1024) {
+        return showToast('Ukuran logo maksimal 1 MB');
+      }
       const reader = new FileReader();
       reader.onload = () => {
-        appData.settings.logo = reader.result;
-        persistData();
-        renderReceipt();
-        showToast('Logo berhasil diunggah');
+        const cleanUrl = sanitizeDataUrl(reader.result);
+        if (!cleanUrl) return showToast('Format gambar tidak didukung');
+        appData.settings.logo = cleanUrl;
+        if (persistData()) {
+          renderReceipt();
+          showToast('Logo berhasil diunggah');
+        }
       };
       reader.readAsDataURL(file);
     }
@@ -1601,11 +1828,15 @@
     }
 
     function exportBackupData() {
-      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `notaku_pos_v0.1.1_backup_${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
+      try {
+        const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `notaku_pos_v0.1.2_backup_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+      } catch (err) {
+        showToast('Gagal mengekspor data backup');
+      }
     }
 
     function importBackupData(e) {
@@ -1615,15 +1846,23 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (parsed.settings && parsed.catalog) {
-            appData = parsed;
-            persistData();
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !parsed.settings || !Array.isArray(parsed.catalog)) {
+            return showToast('Struktur file backup tidak valid');
+          }
+          appData = validateAndMigrateAppData(parsed);
+          if (persistData()) {
             loadSettingsUI();
             renderQuickMenu();
+            renderCatalog();
+            renderHistory();
             renderReceipt();
-            showToast('Backup berhasil dipulihkan');
+            showToast('Backup berhasil dipulihkan dan divalidasi');
           }
-        } catch { showToast('File backup tidak valid'); }
+        } catch {
+          showToast('File JSON rusak atau tidak dapat dibaca');
+        } finally {
+          e.target.value = '';
+        }
       };
       reader.readAsText(file);
     }
@@ -1634,6 +1873,8 @@
       persistData();
       loadSettingsUI();
       renderQuickMenu();
+      renderCatalog();
+      renderHistory();
       renderReceipt();
       showToast('Aplikasi direset ke awal');
     }
@@ -1711,7 +1952,7 @@
         encoder.encode((appData.settings.storeName || 'NOTAKU POS') + '
 '),
         new Uint8Array([0x1B, 0x45, 0x00]),
-        encoder.encode('UJI CETAK NOTAKU POS v0.1.1
+        encoder.encode('UJI CETAK NOTAKU POS v0.1.2
 '),
         new Uint8Array([0x1B, 0x61, 0x00]),
         encoder.encode(dash),
@@ -1730,7 +1971,7 @@
     }
 
     function printViaBluetooth() {
-      if (!loadedHistoryEscPos) {
+      if (!loadedHistoryEntry) {
         saveCurrentTransaction(true);
       }
       const bytes = buildCurrentEscPosBytes();
@@ -1738,7 +1979,7 @@
     }
 
     function printSystem() {
-      if (!loadedHistoryEscPos) {
+      if (!loadedHistoryEntry) {
         saveCurrentTransaction(true);
       }
       window.print();
