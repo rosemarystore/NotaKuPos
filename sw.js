@@ -1,4 +1,4 @@
-const CACHE_NAME = 'notaku-pos-v0.1-cache';
+const CACHE_NAME = 'notaku-pos-v0.1.1-cache';
 const ASSETS = [
   './',
   './index.html',

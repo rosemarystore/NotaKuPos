@@ -45,7 +45,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-slate-900 text-base leading-tight">NotaKu POS</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.1</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.1.1</span>
           </div>
           <p class="text-[11px] text-slate-500 hidden sm:block">Kasir Toko & Loket PPOB</p>
         </div>
@@ -209,7 +209,7 @@
               </div>
             </div>
 
-            <!-- FORM KHUSUS TAGIHAN LISTRIK PLN (SESUAI STRUK REFERENSI) -->
+            <!-- FORM KHUSUS TAGIHAN LISTRIK PLN -->
             <div id="form-ppob-pln-tagihan" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
               <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                 <h3 class="text-sm font-bold text-slate-800">Struk Pembayaran Listrik PLN</h3>
@@ -291,7 +291,7 @@
               </div>
             </div>
 
-            <!-- FORM PPOB UMUM (TOKEN / PULSA / TAGIHAN LAIN / TRANSFER) -->
+            <!-- FORM PPOB UMUM -->
             <div id="form-ppob-general" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
               <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                 <h3 id="ppob-general-title" class="text-sm font-bold text-slate-800">Transaksi PPOB</h3>
@@ -447,10 +447,10 @@
             <h2 class="text-base font-bold text-slate-800">Pengaturan Printer & Ukuran Kertas</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Ukuran Kertas Nota</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Ukuran Kertas & Lebar Karakter Thermal</label>
                 <select id="set-paper-size" onchange="saveSettings()" class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50">
-                  <option value="58mm">Thermal 58mm (Struk Kecil)</option>
-                  <option value="80mm">Thermal 80mm (Struk Standar)</option>
+                  <option value="58mm">Thermal 58mm (32 Karakter/Baris)</option>
+                  <option value="80mm">Thermal 80mm (48 Karakter/Baris)</option>
                   <option value="a5">Kertas A5 (Nota Sedang)</option>
                   <option value="a4">Kertas A4 (Invoice Besar)</option>
                 </select>
@@ -482,7 +482,7 @@
 
           <!-- SUBTAB: CADANGAN DATA -->
           <div id="subtab-data" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4">
-            <h2 class="text-base font-bold text-slate-800">Cadangan & Pemulihan Data (v0.1)</h2>
+            <h2 class="text-base font-bold text-slate-800">Cadangan & Pemulihan Data (v0.1.1)</h2>
             <p class="text-xs text-slate-500">Ekspor seluruh katalog menu, identitas toko, dan riwayat transaksi ke file JSON agar aman saat memperbarui aplikasi.</p>
             <div class="flex flex-wrap gap-2">
               <button onclick="exportBackupData()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
@@ -556,20 +556,18 @@
     </button>
   </nav>
 
-  <!-- MODAL PANDUAN INSTALL APP v0.1 -->
+  <!-- MODAL PANDUAN INSTALL APP -->
   <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 border border-slate-200">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.1</h3>
+        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.1.1</h3>
         <button onclick="closeInstallModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
       </div>
       <div class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
         <p><strong>1. Install Langsung (PWA - Android / iOS / Windows):</strong><br/>
-        Buka aplikasi ini melalui server lokal atau hosting (HTTP/HTTPS), lalu ketuk tombol <strong>+ Install App</strong> di pojok kanan atas atau pilih menu browser <em>"Tambahkan ke Layar Utama" (Add to Home Screen)</em>.</p>
-        <p><strong>2. Build File .APK Android Sendiri:</strong><br/>
-        Gunakan paket folder <code>notaku_pos_v0.1</code> yang sudah dilengkapi <code>manifest.json</code>, <code>sw.js</code>, dan <code>capacitor.config.json</code> untuk dikompilasi menjadi APK melalui Android Studio atau Website 2 APK Builder.</p>
-        <p><strong>3. Koneksi Printer Thermal:</strong><br/>
-        Nyalakan Bluetooth HP/Laptop, pasangkan printer thermal (PIN standar <code>0000</code> atau <code>1234</code>), lalu tekan <strong>Printer BT</strong> untuk cetak langsung ESC/POS.</p>
+        Buka aplikasi ini melalui GitHub Pages atau server HTTPS, lalu ketuk tombol <strong>+ Install App</strong> di pojok kanan atas atau pilih menu browser <em>"Tambahkan ke Layar Utama" (Add to Home Screen)</em>.</p>
+        <p><strong>2. Pembaruan Cetak Thermal v0.1.1:</strong><br/>
+        Kini perintah cetak <strong>Cetak BT</strong> menggunakan mesin pemformat ESC/POS presisi (rata tengah, tebal, garis putus-putus <code>----</code>, dan rata kiri-kanan 32 kolom untuk 58mm / 48 kolom untuk 80mm) sehingga hasil cetak kertas sama persis dengan pratinjau layar.</p>
       </div>
       <button onclick="closeInstallModal()" class="w-full py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">Mengerti</button>
     </div>
@@ -579,7 +577,7 @@
   <div id="toast" class="fixed top-16 right-4 z-50 hidden bg-slate-800 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
-    // REGISTER SERVICE WORKER FOR OFFLINE INSTALLABLE PWA v0.1
+    // REGISTER SERVICE WORKER FOR OFFLINE INSTALLABLE PWA
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
@@ -638,6 +636,7 @@
     let isLiveClock = true;
     let clockInterval = null;
     let btCharacteristic = null;
+    let loadedHistoryEscPos = null; // Stores structured ESC/POS payload if viewing a saved history item
 
     function persistData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
@@ -666,10 +665,11 @@
       const ss = String(now.getSeconds()).padStart(2, '0');
       document.getElementById('trx-date').value = `${yyyy}-${mm}-${dd}`;
       document.getElementById('trx-time').value = `${hh}:${min}:${ss}`;
-      renderReceipt();
+      if (!loadedHistoryEscPos) renderReceipt();
     }
 
     function setManualClock() {
+      loadedHistoryEscPos = null;
       isLiveClock = false;
       const badge = document.getElementById('clock-badge');
       badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold bg-amber-50 text-amber-700 border border-amber-200';
@@ -679,6 +679,7 @@
     }
 
     function resetClockToLive() {
+      loadedHistoryEscPos = null;
       isLiveClock = true;
       const badge = document.getElementById('clock-badge');
       badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
@@ -734,6 +735,7 @@
 
     // MODE SWITCHING (TOKO VS PPOB)
     function setPosMode(mode) {
+      loadedHistoryEscPos = null;
       posMode = mode;
       const btnToko = document.getElementById('mode-btn-toko');
       const btnPpob = document.getElementById('mode-btn-ppob');
@@ -756,6 +758,7 @@
     }
 
     function setPpobCategory(cat) {
+      loadedHistoryEscPos = null;
       ppobCat = cat;
       document.querySelectorAll('.ppob-cat-btn').forEach(btn => {
         const active = btn.dataset.ppobCat === cat;
@@ -805,6 +808,7 @@
     }
 
     function addCatalogToCart(id) {
+      loadedHistoryEscPos = null;
       const item = appData.catalog.find(m => m.id === id);
       if (!item) return;
       const existing = cart.find(c => c.name === item.name && c.price === item.price);
@@ -814,6 +818,7 @@
     }
 
     function addManualItem() {
+      loadedHistoryEscPos = null;
       const name = document.getElementById('manual-item-name').value.trim();
       const qty = parseInt(document.getElementById('manual-item-qty').value) || 1;
       const price = parseInt(document.getElementById('manual-item-price').value) || 0;
@@ -826,6 +831,7 @@
     }
 
     function updateCartQty(idx, delta) {
+      loadedHistoryEscPos = null;
       cart[idx].qty += delta;
       if (cart[idx].qty <= 0) cart.splice(idx, 1);
       renderCart();
@@ -898,6 +904,7 @@
     }
 
     function fillSamplePlnTagihan() {
+      loadedHistoryEscPos = null;
       document.getElementById('pln-id-trx').value = '1470181277';
       document.getElementById('pln-idpel').value = '514120252697';
       document.getElementById('pln-nama').value = 'SAILAN';
@@ -939,8 +946,9 @@
       renderReceipt();
     }
 
-    // RENDER RECEIPT PREVIEW
+    // RENDER RECEIPT PREVIEW (HTML)
     function renderReceipt() {
+      loadedHistoryEscPos = null;
       const box = document.getElementById('receipt-printable');
       const s = appData.settings;
       box.className = `bg-white text-slate-900 shadow-md p-4 font-receipt paper-${s.paperSize} transition-all`;
@@ -1092,6 +1100,310 @@
       }
     }
 
+    // =========================================================================
+    // STRUCTURED ESC/POS THERMAL RECEIPT BUILDER (MATCHES WEB TEMPLATE EXACTLY)
+    // =========================================================================
+    function getCharWidth() {
+      return appData.settings.paperSize === '80mm' ? 48 : 32;
+    }
+
+    function wrapWords(text, maxWidth) {
+      if (!text) return [];
+      const paragraphs = String(text).split('
+');
+      const result = [];
+      paragraphs.forEach(p => {
+        const words = p.trim().split(/\s+/);
+        let line = '';
+        words.forEach(w => {
+          if (!w) return;
+          if (w.length > maxWidth) {
+            if (line) { result.push(line); line = ''; }
+            for (let i = 0; i < w.length; i += maxWidth) {
+              result.push(w.slice(i, i + maxWidth));
+            }
+          } else if (!line) {
+            line = w;
+          } else if (line.length + 1 + w.length <= maxWidth) {
+            line += ' ' + w;
+          } else {
+            result.push(line);
+            line = w;
+          }
+        });
+        if (line) result.push(line);
+      });
+      return result;
+    }
+
+    function lrLine(left, right, width) {
+      const l = String(left || '');
+      const r = String(right || '');
+      const space = width - l.length - r.length;
+      if (space >= 1) return l + ' '.repeat(space) + r;
+      const maxLeft = Math.max(1, width - r.length - 1);
+      return l.slice(0, maxLeft) + ' ' + r;
+    }
+
+    function kvLine(label, value, labelWidth, totalWidth) {
+      const lbl = String(label).padEnd(labelWidth, ' ');
+      const prefix = `${lbl}: `;
+      const valMax = Math.max(8, totalWidth - prefix.length);
+      const valLines = wrapWords(String(value || ''), valMax);
+      if (!valLines.length) return [prefix];
+      return valLines.map((vl, idx) => idx === 0 ? prefix + vl : ' '.repeat(prefix.length) + vl);
+    }
+
+    function buildCurrentEscPosBytes() {
+      if (loadedHistoryEscPos) {
+        return new Uint8Array(loadedHistoryEscPos);
+      }
+
+      const encoder = new TextEncoder();
+      const chunks = [];
+      const W = getCharWidth();
+      const dash = '-'.repeat(W) + '
+';
+
+      // ESC/POS Command Constants
+      const CMD_INIT = new Uint8Array([0x1B, 0x40]);
+      const ALIGN_LEFT = new Uint8Array([0x1B, 0x61, 0x00]);
+      const ALIGN_CENTER = new Uint8Array([0x1B, 0x61, 0x01]);
+      const BOLD_ON = new Uint8Array([0x1B, 0x45, 0x01]);
+      const BOLD_OFF = new Uint8Array([0x1B, 0x45, 0x00]);
+
+      const pushCmd = (arr) => chunks.push(arr);
+      const pushText = (str) => chunks.push(encoder.encode(str));
+      const pushLines = (lines) => lines.forEach(l => pushText(l + '
+'));
+
+      pushCmd(CMD_INIT);
+
+      const s = appData.settings;
+      const dt = getFormattedDateTime();
+
+      if (posMode === 'toko') {
+        const { subtotal, discount, tax, grandTotal, cash, change } = calcTokoTotals();
+        const cust = document.getElementById('customer-name').value.trim();
+        const method = document.getElementById('payment-method').value;
+
+        // Centered Header
+        pushCmd(ALIGN_CENTER);
+        pushCmd(BOLD_ON);
+        pushLines(wrapWords((s.storeName || '').toUpperCase(), W));
+        pushCmd(BOLD_OFF);
+        if (s.tagline) pushLines(wrapWords(s.tagline, W));
+        if (s.address) pushLines(wrapWords(s.address, W));
+        if (s.phone) pushLines(wrapWords('Telp: ' + s.phone, W));
+        if (s.npwp) pushLines(wrapWords('NPWP/NIB: ' + s.npwp, W));
+
+        pushCmd(ALIGN_LEFT);
+        pushText(dash);
+        pushText(lrLine('Waktu', dt, W) + '
+');
+        if (cust) pushText(lrLine('Pelanggan', cust, W) + '
+');
+        pushText(lrLine('Bayar', method, W) + '
+');
+        pushText(dash);
+
+        // Items
+        if (!cart.length) {
+          pushCmd(ALIGN_CENTER);
+          pushText('-- Belum ada item --
+');
+          pushCmd(ALIGN_LEFT);
+        } else {
+          cart.forEach(i => {
+            pushCmd(BOLD_ON);
+            pushLines(wrapWords(i.name, W));
+            pushCmd(BOLD_OFF);
+            pushText(lrLine(`${i.qty} x ${formatRp(i.price)}`, formatRp(i.qty * i.price), W) + '
+');
+          });
+        }
+
+        pushText(dash);
+        pushText(lrLine('Subtotal', formatRp(subtotal), W) + '
+');
+        if (discount > 0) pushText(lrLine('Diskon', '-' + formatRp(discount), W) + '
+');
+        if (tax > 0) pushText(lrLine('Pajak', formatRp(tax), W) + '
+');
+
+        pushCmd(BOLD_ON);
+        pushText(lrLine('TOTAL', 'Rp ' + formatRp(grandTotal), W) + '
+');
+        pushCmd(BOLD_OFF);
+
+        if (cash > 0) {
+          pushText(lrLine('Dibayar', formatRp(cash), W) + '
+');
+          pushCmd(BOLD_ON);
+          pushText(lrLine('Kembali', formatRp(change), W) + '
+');
+          pushCmd(BOLD_OFF);
+        }
+
+        pushText(dash);
+        if (s.footer) {
+          pushCmd(ALIGN_CENTER);
+          pushLines(wrapWords(s.footer, W));
+        }
+
+      } else if (ppobCat === 'pln_tagihan') {
+        const idTrx = document.getElementById('pln-id-trx').value;
+        const idpel = document.getElementById('pln-idpel').value;
+        const nama = document.getElementById('pln-nama').value;
+        const tarif = document.getElementById('pln-tarif').value;
+        const bulan = document.getElementById('pln-bulan').value;
+        const periode = document.getElementById('pln-periode').value;
+        const stand = document.getElementById('pln-stand').value;
+        const tagihan = parseInt(document.getElementById('pln-tagihan').value) || 0;
+        const admin = parseInt(document.getElementById('pln-admin').value) || 0;
+        const totalByr = tagihan + admin;
+        const sn = document.getElementById('pln-sn').value.trim();
+        const f1 = document.getElementById('pln-footer1').value;
+        const f2 = document.getElementById('pln-footer2').value;
+        const lblW = W >= 48 ? 15 : 13;
+
+        pushCmd(ALIGN_LEFT);
+        pushCmd(BOLD_ON);
+        pushLines(wrapWords((s.storeName || '').toUpperCase(), W));
+        pushCmd(BOLD_OFF);
+        pushText(dt + '
+
+');
+
+        pushCmd(ALIGN_CENTER);
+        pushCmd(BOLD_ON);
+        pushText('STRUK PEMBAYARAN LISTRIK
+
+');
+        pushCmd(BOLD_OFF);
+
+        pushCmd(ALIGN_LEFT);
+        pushLines(kvLine('ID TRX', idTrx, lblW, W));
+        pushLines(kvLine('ID Pelanggar', idpel, lblW, W));
+        pushLines(kvLine('NAMA', nama, lblW, W));
+        pushLines(kvLine('TARIF DAYA', tarif, lblW, W));
+        pushLines(kvLine('BULAN', bulan, lblW, W));
+        pushLines(kvLine('PERIODE', periode, lblW, W));
+        pushLines(kvLine('STAND MTR', stand, lblW, W));
+        pushLines(kvLine('TAGIHAN', formatRp(tagihan), lblW, W));
+        pushLines(kvLine('ADM LOKET', formatRp(admin), lblW, W));
+        pushCmd(BOLD_ON);
+        pushLines(kvLine('TOTAL BYR', 'Rp ' + formatRp(totalByr), lblW, W));
+        pushCmd(BOLD_OFF);
+
+        pushText('
+');
+        pushCmd(ALIGN_CENTER);
+        pushText('** Serial Number **
+');
+        pushCmd(BOLD_ON);
+        const snBreak = W >= 48 ? 32 : 29;
+        if (sn.length > snBreak) {
+          pushText(sn.slice(0, snBreak) + '
+' + sn.slice(snBreak) + '
+');
+        } else {
+          pushText(sn + '
+');
+        }
+        pushCmd(BOLD_OFF);
+
+        pushCmd(ALIGN_LEFT);
+        pushText(dash);
+        pushCmd(ALIGN_CENTER);
+        if (f1) { pushLines(wrapWords(f1, W)); pushText('
+'); }
+        if (f2) { pushLines(wrapWords(f2, W)); }
+
+      } else {
+        const prod = document.getElementById('ppob-product').value;
+        const target = document.getElementById('ppob-target').value;
+        const custName = document.getElementById('ppob-cust-name').value;
+        const status = document.getElementById('ppob-status').value;
+        const tokenCode = document.getElementById('ppob-token-code').value;
+        const kwh = document.getElementById('ppob-kwh').value;
+        const sn = document.getElementById('ppob-sn').value;
+        const amt = parseInt(document.getElementById('ppob-amount').value) || 0;
+        const adm = parseInt(document.getElementById('ppob-admin').value) || 0;
+        const tot = amt + adm;
+        const lblW = W >= 48 ? 14 : 11;
+
+        pushCmd(ALIGN_LEFT);
+        pushCmd(BOLD_ON);
+        pushLines(wrapWords((s.storeName || '').toUpperCase(), W));
+        pushCmd(BOLD_OFF);
+        pushText(dt + '
+');
+        pushText(dash);
+
+        pushCmd(ALIGN_CENTER);
+        pushCmd(BOLD_ON);
+        pushText('STRUK TRANSAKSI PPOB
+');
+        pushCmd(BOLD_OFF);
+        pushText(dash);
+
+        pushCmd(ALIGN_LEFT);
+        pushLines(kvLine('PRODUK', prod, lblW, W));
+        pushLines(kvLine('NO TUJUAN', target, lblW, W));
+        if (custName) pushLines(kvLine('NAMA', custName, lblW, W));
+        if (ppobCat === 'pln_token' && kwh) pushLines(kvLine('TARIF/KWH', kwh, lblW, W));
+        pushLines(kvLine('STATUS', status, lblW, W));
+        pushLines(kvLine('NOMINAL', 'Rp ' + formatRp(amt), lblW, W));
+        pushLines(kvLine('ADM LOKET', 'Rp ' + formatRp(adm), lblW, W));
+        pushCmd(BOLD_ON);
+        pushLines(kvLine('TOTAL BYR', 'Rp ' + formatRp(tot), lblW, W));
+        pushCmd(BOLD_OFF);
+
+        if (ppobCat === 'pln_token' && tokenCode) {
+          pushText(dash);
+          pushCmd(ALIGN_CENTER);
+          pushText('TOKEN / STROOM
+');
+          pushCmd(BOLD_ON);
+          pushText(tokenCode + '
+');
+          pushCmd(BOLD_OFF);
+          pushCmd(ALIGN_LEFT);
+        }
+
+        pushText(dash);
+        pushCmd(ALIGN_CENTER);
+        pushText('** NO. REFERENSI / SN **
+');
+        pushCmd(BOLD_ON);
+        pushLines(wrapWords(sn, W));
+        pushCmd(BOLD_OFF);
+        pushCmd(ALIGN_LEFT);
+        pushText(dash);
+        pushCmd(ALIGN_CENTER);
+        pushLines(wrapWords(s.footer || 'Simpan struk ini sebagai bukti pembayaran sah.', W));
+      }
+
+      // Feed & Auto-Cut
+      pushCmd(ALIGN_LEFT);
+      const feedCount = Math.max(1, s.feedLines ?? 3);
+      pushText('
+'.repeat(feedCount));
+      if (s.autoCut) {
+        pushCmd(new Uint8Array([0x1D, 0x56, 0x41, 0x03]));
+      }
+
+      const totalLen = chunks.reduce((acc, c) => acc + c.length, 0);
+      const merged = new Uint8Array(totalLen);
+      let offset = 0;
+      chunks.forEach(c => {
+        merged.set(c, offset);
+        offset += c.length;
+      });
+      return merged;
+    }
+
     // SAVE & HISTORY
     function saveCurrentTransaction(silent = false) {
       let total = 0;
@@ -1107,13 +1419,16 @@
         summary = `${document.getElementById('ppob-product').value} - ${document.getElementById('ppob-target').value}`;
       }
 
+      const escPosArray = Array.from(buildCurrentEscPosBytes());
+
       appData.history.unshift({
         id: Date.now(),
         mode: posMode,
         dateTime: getFormattedDateTime(),
         summary,
         total,
-        html: document.getElementById('receipt-printable').innerHTML
+        html: document.getElementById('receipt-printable').innerHTML,
+        escPos: escPosArray
       });
       if (appData.history.length > 100) appData.history.pop();
       persistData();
@@ -1149,6 +1464,7 @@
       const h = appData.history.find(x => x.id === id);
       if (!h) return;
       document.getElementById('receipt-printable').innerHTML = h.html;
+      loadedHistoryEscPos = h.escPos || null;
       if (window.innerWidth < 1024) switchTab('struk');
       showToast('Struk riwayat dimuat ke pratinjau');
     }
@@ -1161,6 +1477,7 @@
     }
 
     function resetNewTransaction() {
+      loadedHistoryEscPos = null;
       resetClockToLive();
       if (posMode === 'toko') {
         cart = [];
@@ -1287,7 +1604,7 @@
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `notaku_pos_v0.1_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `notaku_pos_v0.1.1_backup_${new Date().toISOString().slice(0,10)}.json`;
       a.click();
     }
 
@@ -1312,7 +1629,7 @@
     }
 
     function factoryReset() {
-      if (!confirm('Reset seluruh pengaturan & katalog ke bawaan v0.1?')) return;
+      if (!confirm('Reset seluruh pengaturan & katalog ke bawaan?')) return;
       appData = JSON.parse(JSON.stringify(defaultData));
       persistData();
       loadSettingsUI();
@@ -1329,7 +1646,12 @@
       try {
         const device = await navigator.bluetooth.requestDevice({
           acceptAllDevices: true,
-          optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', '49535343-fe7d-4ae5-8fa9-9fafd205e455']
+          optionalServices: [
+            '000018f0-0000-1000-8000-00805f9b34fb',
+            '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+            'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+            '0000ff00-0000-1000-8000-00805f9b34fb'
+          ]
         });
         const server = await device.gatt.connect();
         const services = await server.getPrimaryServices();
@@ -1353,47 +1675,72 @@
       }
     }
 
-    async function sendEscPosText(text) {
+    async function sendRawBytesToPrinter(payload) {
       if (!btCharacteristic) {
         await connectBluetoothPrinter();
         if (!btCharacteristic) return;
       }
-      const encoder = new TextEncoder();
-      const init = new Uint8Array([0x1B, 0x40]);
-      const feed = new Uint8Array(Array(appData.settings.feedLines || 3).fill(0x0A));
-      const cut = appData.settings.autoCut ? new Uint8Array([0x1D, 0x56, 0x41, 0x03]) : new Uint8Array([]);
-      const body = encoder.encode(text);
-      const payload = new Uint8Array(init.length + body.length + feed.length + cut.length);
-      payload.set(init, 0);
-      payload.set(body, init.length);
-      payload.set(feed, init.length + body.length);
-      payload.set(cut, init.length + body.length + feed.length);
-
-      const chunkSize = 100;
-      for (let i = 0; i < payload.length; i += chunkSize) {
-        await btCharacteristic.writeValue(payload.slice(i, i + chunkSize));
+      try {
+        const chunkSize = 80;
+        for (let i = 0; i < payload.length; i += chunkSize) {
+          const slice = payload.slice(i, i + chunkSize);
+          if (btCharacteristic.properties.writeWithoutResponse) {
+            await btCharacteristic.writeValueWithoutResponse(slice);
+          } else {
+            await btCharacteristic.writeValue(slice);
+          }
+          await new Promise(r => setTimeout(r, 20));
+        }
+        showToast('Struk berhasil dicetak ke printer!');
+      } catch (e) {
+        btCharacteristic = null;
+        document.getElementById('bt-dot').className = 'w-2 h-2 rounded-full bg-rose-500';
+        showToast('Koneksi terputus, silakan klik Printer BT ulang');
       }
-      showToast('Struk berhasil dikirim ke printer!');
     }
 
     function testBluetoothPrint() {
-      const sample = `${appData.settings.storeName}
-UJI CETAK NOTAKU POS v0.1
---------------------------------
-Koneksi Printer Bluetooth OK!
---------------------------------
-`;
-      sendEscPosText(sample);
+      const encoder = new TextEncoder();
+      const W = getCharWidth();
+      const dash = '-'.repeat(W) + '
+';
+      const chunks = [
+        new Uint8Array([0x1B, 0x40]),
+        new Uint8Array([0x1B, 0x61, 0x01]),
+        new Uint8Array([0x1B, 0x45, 0x01]),
+        encoder.encode((appData.settings.storeName || 'NOTAKU POS') + '
+'),
+        new Uint8Array([0x1B, 0x45, 0x00]),
+        encoder.encode('UJI CETAK NOTAKU POS v0.1.1
+'),
+        new Uint8Array([0x1B, 0x61, 0x00]),
+        encoder.encode(dash),
+        encoder.encode(lrLine('Kiri', 'Kanan OK', W) + '
+'),
+        encoder.encode(dash + '
+
+
+')
+      ];
+      const total = chunks.reduce((a, b) => a + b.length, 0);
+      const merged = new Uint8Array(total);
+      let off = 0;
+      chunks.forEach(c => { merged.set(c, off); off += c.length; });
+      sendRawBytesToPrinter(merged);
     }
 
     function printViaBluetooth() {
-      saveCurrentTransaction(true);
-      const plain = document.getElementById('receipt-printable').innerText;
-      sendEscPosText(plain);
+      if (!loadedHistoryEscPos) {
+        saveCurrentTransaction(true);
+      }
+      const bytes = buildCurrentEscPosBytes();
+      sendRawBytesToPrinter(bytes);
     }
 
     function printSystem() {
-      saveCurrentTransaction(true);
+      if (!loadedHistoryEscPos) {
+        saveCurrentTransaction(true);
+      }
       window.print();
     }
 
