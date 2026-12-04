@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NotaKu POS" />
-  <title>NotaKu POS v0.1.3 — Kasir Toko & Loket PPOB</title>
+  <title>NotaKu POS v0.2.0 — POS Universal Offline</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -66,18 +66,19 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-slate-900 text-base leading-tight">NotaKu POS</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.1.3</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.2.0</span>
           </div>
-          <p class="text-[11px] text-slate-500 hidden sm:block">Kasir Toko & Loket PPOB</p>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Universal Business POS · Offline-first</p>
         </div>
       </div>
 
       <!-- DESKTOP TABS -->
       <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+        <button data-nav="dashboard" onclick="switchTab('dashboard')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Dashboard</button>
         <button data-nav="kasir" onclick="switchTab('kasir')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Kasir</button>
-        <button data-nav="menu" onclick="switchTab('menu')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Daftar Menu</button>
-        <button data-nav="riwayat" onclick="switchTab('riwayat')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Riwayat</button>
-        <button data-nav="pengaturan" onclick="switchTab('pengaturan')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Pengaturan</button>
+        <button data-nav="menu" onclick="switchTab('menu')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Produk</button>
+        <button data-nav="riwayat" onclick="switchTab('riwayat')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Transaksi</button>
+        <button data-nav="lainnya" onclick="switchTab('lainnya')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Lainnya</button>
       </nav>
 
       <!-- ACTION STATUS -->
@@ -103,6 +104,27 @@
       <!-- LEFT / MAIN WORKSPACE -->
       <div id="workspace-col" class="lg:col-span-7 space-y-4">
 
+        <!-- TAB: DASHBOARD -->
+        <section id="tab-dashboard" class="tab-section space-y-4">
+          <div class="rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-700 text-white p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div><p class="text-blue-100 text-xs font-semibold uppercase tracking-wider">Ringkasan usaha</p><h2 id="dashboard-store-name" class="text-xl sm:text-2xl font-bold mt-1">NotaKu POS</h2><p id="dashboard-date" class="text-blue-100 text-xs mt-1"></p></div>
+              <span id="storage-status" class="rounded-full bg-white/15 border border-white/20 px-3 py-1.5 text-xs">● Offline siap</span>
+            </div>
+            <button onclick="switchTab('kasir')" class="mt-5 bg-white text-blue-700 font-bold text-sm rounded-xl px-4 py-2.5 hover:bg-blue-50">＋ Transaksi baru</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5"><p class="text-[11px] text-slate-500">Penjualan hari ini</p><p id="dash-sales" class="text-lg font-bold text-slate-900 mt-1">Rp 0</p></div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5"><p class="text-[11px] text-slate-500">Transaksi</p><p id="dash-count" class="text-lg font-bold text-slate-900 mt-1">0</p></div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5"><p class="text-[11px] text-slate-500">Nilai stok awal*</p><p id="dash-stock" class="text-lg font-bold text-slate-900 mt-1">Rp 0</p></div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5"><p class="text-[11px] text-slate-500">Katalog aktif</p><p id="dash-products" class="text-lg font-bold text-slate-900 mt-1">0</p></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white border border-slate-200 rounded-2xl p-4"><div class="flex items-center justify-between mb-3"><h3 class="font-bold text-sm">Aktivitas terbaru</h3><button onclick="switchTab('riwayat')" class="text-xs text-blue-600 font-semibold">Semua transaksi →</button></div><div id="dashboard-recent" class="divide-y divide-slate-100"></div></div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4"><h3 class="font-bold text-sm mb-3">Perlu diperhatikan</h3><div id="dashboard-alerts" class="space-y-2"></div><p class="text-[10px] text-slate-400 mt-3">*Nilai stok berdasarkan jumlah stok dan harga modal yang diinput pada katalog. Belum termasuk mutasi stok.</p></div>
+          </div>
+        </section>
+
         <!-- TAB: KASIR -->
         <section id="tab-kasir" class="tab-section space-y-4">
           <!-- MODE SWITCHER & CLOCK -->
@@ -112,9 +134,10 @@
                 <button id="mode-btn-toko" onclick="setPosMode('toko')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Nota Toko / Kasir</button>
                 <button id="mode-btn-ppob" onclick="setPosMode('ppob')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Nota PPOB / Loket</button>
               </div>
-              <button onclick="resetNewTransaction()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-                + Transaksi Baru
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button onclick="switchTab('struk')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 transition">Pratinjau Struk</button>
+                <button onclick="resetNewTransaction()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">+ Transaksi Baru</button>
+              </div>
             </div>
 
             <!-- REALTIME CLOCK BAR -->
@@ -379,11 +402,14 @@
         <!-- TAB: DAFTAR MENU -->
         <section id="tab-menu" class="tab-section hidden space-y-4">
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
-            <h2 class="text-base font-bold text-slate-800">Tambah Produk / Jasa Toko</h2>
+            <h2 class="text-base font-bold text-slate-800">Tambah Produk / Jasa</h2><p class="text-xs text-slate-500">Isi harga modal dan stok untuk produk fisik. Untuk jasa, biarkan stok 0.</p>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <input type="text" id="new-menu-name" placeholder="Nama produk / jasa" class="sm:col-span-5 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50" />
-              <input type="text" id="new-menu-cat" placeholder="Kategori (mis: Minuman)" class="sm:col-span-3 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50" />
-              <input type="number" id="new-menu-price" min="0" placeholder="Harga (Rp)" class="sm:col-span-4 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50" />
+              <input type="text" id="new-menu-name" placeholder="Nama produk / jasa" class="sm:col-span-4 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50" />
+              <input type="text" id="new-menu-cat" placeholder="Kategori" class="sm:col-span-2 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50" />
+              <input type="number" id="new-menu-price" min="0" placeholder="Harga jual" class="sm:col-span-2 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50" />
+              <input type="number" id="new-menu-cost" min="0" placeholder="Harga modal" class="sm:col-span-2 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50" />
+              <input type="number" id="new-menu-stock" min="0" placeholder="Stok" class="sm:col-span-1 border border-slate-200 rounded-xl px-2 py-2 text-sm bg-slate-50" />
+              <input type="number" id="new-menu-minstock" min="0" placeholder="Min." class="sm:col-span-1 border border-slate-200 rounded-xl px-2 py-2 text-sm bg-slate-50" />
             </div>
             <button onclick="addMenuCatalog()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
               + Simpan ke Daftar Menu
@@ -392,7 +418,7 @@
 
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
             <div class="flex items-center justify-between">
-              <h2 class="text-base font-bold text-slate-800">Katalog Menu Tersimpan</h2>
+              <h2 class="text-base font-bold text-slate-800">Katalog Produk & Jasa</h2>
               <span id="catalog-count" class="text-xs text-slate-500">0 item</span>
             </div>
             <div id="catalog-list" class="divide-y divide-slate-100"></div>
@@ -415,6 +441,18 @@
             </div>
             <div id="history-list" class="divide-y divide-slate-100"></div>
           </div>
+        </section>
+
+        <!-- TAB: LAINNYA -->
+        <section id="tab-lainnya" class="tab-section hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><h2 class="font-bold text-base">Pusat operasional</h2><p class="text-xs text-slate-500 mt-1">Fitur pendukung usaha. Modul keuangan lanjutan akan ditambahkan bertahap.</p></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="switchTab('pengaturan')" class="text-left bg-white border border-slate-200 hover:border-blue-300 rounded-2xl p-4"><span class="text-xl">⚙️</span><h3 class="font-bold text-sm mt-2">Pengaturan</h3><p class="text-xs text-slate-500 mt-1">Identitas toko, printer, ukuran kertas, dan preferensi.</p></button>
+            <button onclick="switchTab('pengaturan');setSettingsSubtab('data')" class="text-left bg-white border border-slate-200 hover:border-blue-300 rounded-2xl p-4"><span class="text-xl">🗄️</span><h3 class="font-bold text-sm mt-2">Backup & pemulihan</h3><p class="text-xs text-slate-500 mt-1">Ekspor atau impor cadangan data aplikasi.</p></button>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4"><span class="text-xl">📊</span><h3 class="font-bold text-sm mt-2">Laporan ringkas</h3><p class="text-xs text-slate-500 mt-1">Ringkasan penjualan tersedia pada Dashboard dan Riwayat. Laporan laba rugi terperinci menyusul setelah data HPP dan mutasi stok diterapkan.</p></div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4"><span class="text-xl">👥</span><h3 class="font-bold text-sm mt-2">Pelanggan & supplier</h3><p class="text-xs text-slate-500 mt-1">Disiapkan dalam struktur data lokal untuk pengembangan modul berikutnya.</p></div>
+          </div>
+          <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4"><p class="text-xs text-blue-800"><strong>Mode offline:</strong> transaksi toko, katalog, pengaturan, dan backup bekerja di perangkat ini. Layanan PPOB yang memerlukan verifikasi penyedia tetap membutuhkan internet.</p></div>
         </section>
 
         <!-- TAB: PENGATURAN -->
@@ -559,36 +597,26 @@
   </main>
 
   <!-- MOBILE BOTTOM NAVIGATION -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 grid grid-cols-5 h-15">
-    <button data-nav="kasir" onclick="switchTab('kasir')" class="nav-btn flex flex-col items-center justify-center text-[11px] font-medium py-1.5">
-      <span class="text-base leading-none mb-0.5">🧾</span><span>Kasir</span>
-    </button>
-    <button data-nav="struk" onclick="switchTab('struk')" class="nav-btn flex flex-col items-center justify-center text-[11px] font-medium py-1.5">
-      <span class="text-base leading-none mb-0.5">🖨️</span><span>Struk</span>
-    </button>
-    <button data-nav="menu" onclick="switchTab('menu')" class="nav-btn flex flex-col items-center justify-center text-[11px] font-medium py-1.5">
-      <span class="text-base leading-none mb-0.5">📋</span><span>Menu</span>
-    </button>
-    <button data-nav="riwayat" onclick="switchTab('riwayat')" class="nav-btn flex flex-col items-center justify-center text-[11px] font-medium py-1.5">
-      <span class="text-base leading-none mb-0.5">🕒</span><span>Riwayat</span>
-    </button>
-    <button data-nav="pengaturan" onclick="switchTab('pengaturan')" class="nav-btn flex flex-col items-center justify-center text-[11px] font-medium py-1.5">
-      <span class="text-base leading-none mb-0.5">⚙️</span><span>Atur</span>
-    </button>
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-30 grid grid-cols-5 h-16 safe-area-inset-bottom">
+    <button data-nav="dashboard" onclick="switchTab('dashboard')" class="nav-btn flex flex-col items-center justify-center text-[11px] font-medium py-1.5"><span class="text-base leading-none mb-0.5">⌂</span><span>Home</span></button>
+    <button data-nav="kasir" onclick="switchTab('kasir')" class="nav-btn flex flex-col items-center justify-center text-[11px] font-medium py-1.5"><span class="text-base leading-none mb-0.5">＋</span><span>Kasir</span></button>
+    <button data-nav="menu" onclick="switchTab('menu')" class="nav-btn flex flex-col items-center justify-center text-[11px] font-medium py-1.5"><span class="text-base leading-none mb-0.5">▦</span><span>Produk</span></button>
+    <button data-nav="riwayat" onclick="switchTab('riwayat')" class="nav-btn flex flex-col items-center justify-center text-[11px] font-medium py-1.5"><span class="text-base leading-none mb-0.5">▤</span><span>Transaksi</span></button>
+    <button data-nav="lainnya" onclick="switchTab('lainnya')" class="nav-btn flex flex-col items-center justify-center text-[11px] font-medium py-1.5"><span class="text-base leading-none mb-0.5">•••</span><span>Lainnya</span></button>
   </nav>
 
   <!-- MODAL PANDUAN INSTALL APP -->
   <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 border border-slate-200">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.1.3</h3>
+        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.2.0</h3>
         <button onclick="closeInstallModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
       </div>
       <div class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
         <p><strong>1. Install Langsung (PWA - Android / iOS / Windows):</strong><br/>
         Buka aplikasi ini melalui GitHub Pages atau server HTTPS, lalu ketuk tombol <strong>+ Install App</strong> di pojok kanan atas atau pilih menu browser <em>"Tambahkan ke Layar Utama" (Add to Home Screen)</em>.</p>
-        <p><strong>2. Perbaikan v0.1.3:</strong><br/>
-        Memperbaiki bug sintaks JavaScript pada fungsi pembungkus teks struk yang membuat seluruh tombol & menu web tidak merespons di v0.1.2.</p>
+        <p><strong>2. Versi 0.2.0:</strong><br/>
+        Navigasi baru, dashboard usaha, katalog dengan harga modal dan stok awal, serta penyimpanan lokal IndexedDB dengan kompatibilitas data versi sebelumnya.</p>
       </div>
       <button onclick="closeInstallModal()" class="w-full py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">Mengerti</button>
     </div>
@@ -689,7 +717,8 @@
         { id: 5, name: 'Air Mineral 600ml', cat: 'Minuman', price: 5000 },
         { id: 6, name: 'Jasa Print / Fotokopi', cat: 'Jasa', price: 2000 }
       ],
-      history: []
+      history: [],
+      expenses: [], customers: [], suppliers: [], purchases: [], stockMovements: []
     };
 
     function validateAndMigrateAppData(raw) {
@@ -723,7 +752,11 @@
             id: Number.isFinite(Number(item.id)) ? Number(item.id) : Date.now() + idx,
             name: String(item.name).trim().slice(0, 120),
             cat: typeof item.cat === 'string' && item.cat.trim() ? item.cat.trim().slice(0, 50) : 'Umum',
-            price: Math.round(toNonNegativeNumber(item.price, 0))
+            price: Math.round(toNonNegativeNumber(item.price, 0)),
+            cost: Math.round(toNonNegativeNumber(item.cost, 0)),
+            stock: Math.round(toNonNegativeNumber(item.stock, 0)),
+            minStock: Math.round(toNonNegativeNumber(item.minStock, 0)),
+            type: item.type === 'jasa' ? 'jasa' : 'produk'
           }));
       }
 
@@ -742,6 +775,9 @@
           }));
       }
 
+      ['expenses', 'customers', 'suppliers', 'purchases', 'stockMovements'].forEach(key => {
+        if (Array.isArray(raw[key])) base[key] = raw[key].slice(0, 5000);
+      });
       return base;
     }
 
@@ -768,13 +804,65 @@
     let btCharacteristic = null;
     let loadedHistoryEntry = null;
 
+    const DB_NAME = 'notaku_pos_db';
+    const DB_VERSION = 1;
+    let dbPromise = null;
+    function openAppDB() {
+      if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB tidak tersedia'));
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = () => { const db = req.result; if (!db.objectStoreNames.contains('app')) db.createObjectStore('app'); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('Gagal membuka database'));
+      });
+      return dbPromise;
+    }
+    async function readIndexedData() {
+      const db = await openAppDB();
+      return new Promise((resolve, reject) => {
+        const req = db.transaction('app', 'readonly').objectStore('app').get('state');
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function writeIndexedData(data) {
+      const db = await openAppDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('app', 'readwrite');
+        tx.objectStore('app').put(data, 'state');
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('Penyimpanan dibatalkan'));
+      });
+    }
     function persistData() {
+      let localOk = true;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); }
+      catch (err) { localOk = false; showToast('Gagal menyimpan cadangan lokal. Periksa ruang penyimpanan browser.'); }
+      writeIndexedData(JSON.parse(JSON.stringify(appData))).then(() => {
+        const status = document.getElementById('storage-status');
+        if (status) status.textContent = '● Tersimpan di perangkat';
+      }).catch(() => {
+        const status = document.getElementById('storage-status');
+        if (status) status.textContent = '● Mode penyimpanan cadangan';
+      });
+      return localOk;
+    }
+    async function hydrateIndexedDB() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-        return true;
+        const stored = await readIndexedData();
+        if (stored && typeof stored === 'object') {
+          appData = validateAndMigrateAppData(stored);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (_) {}
+        } else {
+          await writeIndexedData(appData);
+        }
+        const status = document.getElementById('storage-status');
+        if (status) status.textContent = '● Database lokal aktif';
       } catch (err) {
-        showToast('Gagal menyimpan data: memori browser penuh atau mode privat aktif.');
-        return false;
+        const status = document.getElementById('storage-status');
+        if (status) status.textContent = '● Penyimpanan cadangan aktif';
       }
     }
 
@@ -841,19 +929,17 @@
       document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
       const workspaceCol = document.getElementById('workspace-col');
       const previewPanel = document.getElementById('receipt-preview-panel');
+      workspaceCol.classList.toggle('lg:col-span-7', tab === 'kasir');
+      workspaceCol.classList.toggle('lg:col-span-12', tab !== 'kasir' && tab !== 'struk');
 
       if (tab === 'struk') {
-        workspaceCol.classList.add('hidden');
-        previewPanel.classList.remove('hidden');
+        workspaceCol.classList.add('hidden'); previewPanel.classList.remove('hidden');
       } else {
         workspaceCol.classList.remove('hidden');
         const target = document.getElementById(`tab-${tab}`);
         if (target) target.classList.remove('hidden');
-        if (isDesktop) {
-          previewPanel.classList.remove('hidden');
-        } else {
-          previewPanel.classList.add('hidden');
-        }
+        if (isDesktop && tab === 'kasir') previewPanel.classList.remove('hidden');
+        else previewPanel.classList.add('hidden');
       }
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -867,6 +953,7 @@
 
       if (tab === 'menu') renderCatalog();
       if (tab === 'riwayat') renderHistory();
+      if (tab === 'dashboard') renderDashboard();
     }
 
     window.addEventListener('resize', () => switchTab(activeTab));
@@ -1677,10 +1764,16 @@
         return showToast('Harga menu tidak boleh negatif');
       }
       const price = Math.round(toNonNegativeNumber(rawPrice, 0));
-      appData.catalog.push({ id: Date.now(), name: name.slice(0, 120), cat: cat.slice(0, 50), price });
+      const cost = Math.round(toNonNegativeNumber(document.getElementById('new-menu-cost').value, 0));
+      const stock = Math.round(toNonNegativeNumber(document.getElementById('new-menu-stock').value, 0));
+      const minStock = Math.round(toNonNegativeNumber(document.getElementById('new-menu-minstock').value, 0));
+      appData.catalog.push({ id: Date.now(), name: name.slice(0, 120), cat: cat.slice(0, 50), price, cost, stock, minStock, type: 'produk' });
       persistData();
       document.getElementById('new-menu-name').value = '';
       document.getElementById('new-menu-price').value = '';
+      document.getElementById('new-menu-cost').value = '';
+      document.getElementById('new-menu-stock').value = '';
+      document.getElementById('new-menu-minstock').value = '';
       renderCatalog();
       renderQuickMenu();
       showToast('Menu ditambahkan');
@@ -1700,11 +1793,32 @@
         <div class="py-2.5 flex items-center justify-between text-xs">
           <div>
             <div class="font-semibold text-slate-800">${escapeHTML(m.name)}</div>
-            <div class="text-slate-400">${escapeHTML(m.cat)} • Rp ${formatRp(m.price)}</div>
+            <div class="text-slate-400">${escapeHTML(m.cat)} • Jual Rp ${formatRp(m.price)} • Modal Rp ${formatRp(m.cost || 0)}</div>
+            <div class="text-slate-500 mt-0.5">Stok: ${formatRp(m.stock || 0)} · Minimum: ${formatRp(m.minStock || 0)} ${m.type === 'jasa' ? '· Jasa' : '· Produk'}</div>
           </div>
           <button onclick="deleteMenuCatalog(${Number(m.id)})" class="text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg font-medium">Hapus</button>
         </div>
       `).join('');
+    }
+
+    // DASHBOARD SUMMARY
+    function renderDashboard() {
+      const now = new Date();
+      const todayKey = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+      const today = appData.history.filter(h => String(h.dateTime || '').startsWith(todayKey));
+      const sales = today.reduce((sum, h) => sum + toNonNegativeNumber(h.total, 0), 0);
+      const stockValue = appData.catalog.reduce((sum, item) => sum + toNonNegativeNumber(item.stock,0) * toNonNegativeNumber(item.cost,0), 0);
+      const put = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+      put('dashboard-store-name', appData.settings.storeName || 'NotaKu POS');
+      put('dashboard-date', now.toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'}));
+      put('dash-sales', `Rp ${formatRp(sales)}`); put('dash-count', String(today.length));
+      put('dash-stock', `Rp ${formatRp(stockValue)}`); put('dash-products', String(appData.catalog.length));
+      const recent = document.getElementById('dashboard-recent');
+      const latest = appData.history.slice(0,5);
+      recent.innerHTML = latest.length ? latest.map(h => `<div class="py-2.5 flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><p class="font-semibold text-slate-800 truncate">${escapeHTML(h.summary || 'Transaksi')}</p><p class="text-slate-400">${escapeHTML(h.dateTime || '')} · ${h.mode === 'ppob' ? 'PPOB' : 'Toko'}</p></div><strong class="shrink-0">Rp ${formatRp(h.total)}</strong></div>`).join('') : '<p class="text-xs text-slate-400 py-5 text-center">Belum ada transaksi. Mulai dari tombol Transaksi baru.</p>';
+      const low = appData.catalog.filter(m => m.type !== 'jasa' && Number(m.stock || 0) <= Number(m.minStock || 0) && Number(m.stock || 0) >= 0);
+      const alerts = document.getElementById('dashboard-alerts');
+      alerts.innerHTML = low.length ? low.slice(0,6).map(m => `<div class="flex items-center justify-between gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs"><span class="font-medium text-amber-900">${escapeHTML(m.name)}</span><span class="text-amber-700">Stok ${formatRp(m.stock || 0)}</span></div>`).join('') : '<p class="text-xs text-emerald-700 bg-emerald-50 rounded-xl p-3">Belum ada peringatan stok. Tambahkan jumlah stok dan batas minimum pada pengembangan inventori berikutnya.</p>';
     }
 
     // SETTINGS & BACKUP
@@ -1941,17 +2055,14 @@
     function closeInstallModal() { document.getElementById('install-modal').classList.add('hidden'); }
 
     // INIT
-    loadSettingsUI();
-    generatePlnTrxId();
-    generatePlnSn();
-    generateGeneralSn();
-    renderQuickMenu();
-    renderCart();
-    setPosMode('toko');
-    setSettingsSubtab('identitas');
-    switchTab('kasir');
-    updateClockFields();
-    clockInterval = setInterval(updateClockFields, 1000);
+    async function initializeNotaKu() {
+      await hydrateIndexedDB();
+      loadSettingsUI(); generatePlnTrxId(); generatePlnSn(); generateGeneralSn();
+      renderQuickMenu(); renderCart(); setPosMode('toko'); setSettingsSubtab('identitas');
+      switchTab('dashboard'); updateClockFields(); renderDashboard();
+      clockInterval = setInterval(updateClockFields, 1000);
+    }
+    initializeNotaKu();
   </script>
 </body>
 </html>
