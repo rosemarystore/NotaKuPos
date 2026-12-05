@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NotaKu POS" />
-  <title>NotaKu POS v0.2.0 — POS Universal Offline</title>
+  <title>NotaKu POS v0.2.1 — POS Universal Offline</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -66,7 +66,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-slate-900 text-base leading-tight">NotaKu POS</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.2.0</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.2.1</span>
           </div>
           <p class="text-[11px] text-slate-500 hidden sm:block">Universal Business POS · Offline-first</p>
         </div>
@@ -135,7 +135,6 @@
                 <button id="mode-btn-ppob" onclick="setPosMode('ppob')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Nota PPOB / Loket</button>
               </div>
               <div class="flex items-center gap-1.5">
-                <button onclick="switchTab('struk')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 transition">Pratinjau Struk</button>
                 <button onclick="resetNewTransaction()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">+ Transaksi Baru</button>
               </div>
             </div>
@@ -226,6 +225,15 @@
                   <button onclick="addCash(50000)" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">+50.000</button>
                   <button onclick="addCash(100000)" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">+100.000</button>
                 </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+                  <div class="flex justify-between text-xs text-slate-600"><span>Subtotal</span><strong id="kasir-subtotal">Rp 0</strong></div>
+                  <div class="flex justify-between text-xs text-slate-600"><span>Diskon & pajak</span><strong id="kasir-adjustments">Rp 0</strong></div>
+                  <div class="flex justify-between items-center border-t border-slate-200 pt-2"><span class="text-sm font-bold text-slate-800">Total Pembelian</span><strong id="kasir-grand-total" class="text-lg font-extrabold text-blue-700">Rp 0</strong></div>
+                  <div class="flex justify-between text-xs text-slate-600"><span>Kembalian</span><strong id="kasir-change">Rp 0</strong></div>
+                </div>
+                <button onclick="openReceiptPreview()" class="w-full py-3 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-bold transition">
+                  <span class="mr-1">▤</span> Pratinjau Struk
+                </button>
               </div>
             </div>
           </div>
@@ -414,6 +422,18 @@
             <button onclick="addMenuCatalog()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
               + Simpan ke Daftar Menu
             </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
+            <h2 class="text-base font-bold text-slate-800">Kelola Persediaan</h2>
+            <p class="text-xs text-slate-500">Tambah stok masuk atau sesuaikan stok fisik. Setiap perubahan dicatat dalam kartu stok.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <select id="stock-product" class="sm:col-span-5 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
+              <select id="stock-action" class="sm:col-span-2 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50"><option value="in">Stok masuk (+)</option><option value="opname">Stok opname (=)</option></select>
+              <input type="number" id="stock-quantity" min="0" placeholder="Jumlah / stok fisik" class="sm:col-span-3 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50" />
+              <button onclick="applyStockAdjustment()" class="sm:col-span-2 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Simpan</button>
+            </div>
+            <div class="border-t border-slate-100 pt-3"><h3 class="text-xs font-bold text-slate-700 mb-2">Riwayat Pergerakan Stok</h3><div id="stock-movement-list" class="space-y-2 max-h-52 overflow-y-auto"></div></div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
@@ -609,7 +629,7 @@
   <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 border border-slate-200">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.2.0</h3>
+        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.2.1</h3>
         <button onclick="closeInstallModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
       </div>
       <div class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
@@ -796,6 +816,8 @@
     let activeTab = 'kasir';
     let posMode = 'toko';
     let ppobCat = 'pln_tagihan';
+    let lastSavedSnapshotJSON = '';
+    let stockCommittedByCart = {};
     let cart = [
       { id: 101, name: 'Kopi Susu Gula Aren', qty: 1, price: 15000 }
     ];
@@ -922,6 +944,16 @@
       return `${day}/${m}/${y} ${t.length === 5 ? t + ':00' : t}`;
     }
 
+    // Preview struk dari tombol di bagian bawah keranjang
+    function openReceiptPreview() {
+      renderReceipt();
+      const panel = document.getElementById('receipt-preview-panel');
+      panel.classList.remove('hidden');
+      panel.classList.add('block');
+      if (window.innerWidth < 1024) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
     // NAVIGATION
     function switchTab(tab) {
       activeTab = tab;
@@ -1033,18 +1065,18 @@
     }
 
     function addCatalogToCart(id) {
-      loadedHistoryEntry = null;
+      loadedHistoryEntry = null; lastSavedSnapshotJSON = '';
       const item = appData.catalog.find(m => m.id === id);
       if (!item) return;
       const safePrice = Math.round(toNonNegativeNumber(item.price, 0));
       const existing = cart.find(c => c.name === item.name && c.price === safePrice);
       if (existing) existing.qty = toPositiveInt(existing.qty + 1, 1);
-      else cart.push({ id: Date.now(), name: item.name, qty: 1, price: safePrice });
+      else cart.push({ id: Date.now(), catalogId: item.id, name: item.name, qty: 1, price: safePrice });
       renderCart();
     }
 
     function addManualItem() {
-      loadedHistoryEntry = null;
+      loadedHistoryEntry = null; lastSavedSnapshotJSON = '';
       const name = document.getElementById('manual-item-name').value.trim();
       const rawQty = parseFloat(document.getElementById('manual-item-qty').value);
       const rawPrice = parseFloat(document.getElementById('manual-item-price').value);
@@ -1066,7 +1098,7 @@
     }
 
     function updateCartQty(idx, delta) {
-      loadedHistoryEntry = null;
+      loadedHistoryEntry = null; lastSavedSnapshotJSON = '';
       if (!cart[idx]) return;
       const nextQty = Math.floor(Number(cart[idx].qty) || 0) + delta;
       if (nextQty <= 0) {
@@ -1126,6 +1158,11 @@
 
       const cash = Math.round(toNonNegativeNumber(document.getElementById('cash-paid').value, 0));
       const change = Math.max(0, cash - grandTotal);
+      const put = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+      put('kasir-subtotal', `Rp ${formatRp(subtotal)}`);
+      put('kasir-adjustments', `- Rp ${formatRp(discount)} / + Rp ${formatRp(tax)}`);
+      put('kasir-grand-total', `Rp ${formatRp(grandTotal)}`);
+      put('kasir-change', `Rp ${formatRp(change)}`);
       return { subtotal, discount, tax, grandTotal, cash, change };
     }
 
@@ -1674,7 +1711,35 @@
       }
 
       const snapshot = buildCurrentReceiptSnapshot();
+      const snapshotJSON = JSON.stringify(snapshot);
+      if (snapshotJSON === lastSavedSnapshotJSON) {
+        if (!silent) showToast('Transaksi ini sudah tersimpan');
+        return;
+      }
       const escPosArray = Array.from(buildEscPosFromSnapshot(snapshot));
+
+      if (posMode === 'toko') {
+        const desired = {};
+        cart.forEach(line => {
+          if (line.catalogId) desired[line.catalogId] = (desired[line.catalogId] || 0) + toPositiveInt(line.qty, 1);
+        });
+        for (const productId of new Set([...Object.keys(desired), ...Object.keys(stockCommittedByCart)])) {
+          const product = appData.catalog.find(m => Number(m.id) === Number(productId));
+          if (!product || product.type === 'jasa') continue;
+          const delta = (desired[productId] || 0) - (stockCommittedByCart[productId] || 0);
+          const available = Math.round(toNonNegativeNumber(product.stock, 0));
+          if (delta > available) return showToast(`Stok ${product.name} tidak cukup (tersedia ${available})`);
+        }
+        for (const productId of new Set([...Object.keys(desired), ...Object.keys(stockCommittedByCart)])) {
+          const product = appData.catalog.find(m => Number(m.id) === Number(productId));
+          if (!product || product.type === 'jasa') continue;
+          const delta = (desired[productId] || 0) - (stockCommittedByCart[productId] || 0);
+          if (!delta) continue;
+          product.stock = Math.max(0, Math.round(toNonNegativeNumber(product.stock, 0)) - delta);
+          appData.stockMovements.unshift({ id: Date.now() + Math.random(), dateTime: getFormattedDateTime(), productId: product.id, productName: product.name, type: delta < 0 ? 'return' : 'sale', qty: -delta, stockAfter: product.stock, note: delta < 0 ? 'Koreksi jumlah keranjang' : 'Penjualan kasir' });
+        }
+        stockCommittedByCart = desired;
+      }
 
       appData.history.unshift({
         id: Date.now(),
@@ -1687,6 +1752,8 @@
       });
       if (appData.history.length > 100) appData.history.pop();
       const ok = persistData();
+      lastSavedSnapshotJSON = snapshotJSON;
+      if (posMode === 'toko') { renderCatalog(); renderQuickMenu(); renderStockManagement(); }
       if (!silent && ok) showToast('Transaksi disimpan ke Riwayat');
     }
 
@@ -1740,7 +1807,7 @@
       loadedHistoryEntry = null;
       resetClockToLive();
       if (posMode === 'toko') {
-        cart = [];
+        cart = []; lastSavedSnapshotJSON = ''; stockCommittedByCart = {};
         document.getElementById('discount-val').value = 0;
         document.getElementById('cash-paid').value = 0;
         document.getElementById('customer-name').value = '';
@@ -1799,6 +1866,41 @@
           <button onclick="deleteMenuCatalog(${Number(m.id)})" class="text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg font-medium">Hapus</button>
         </div>
       `).join('');
+      renderStockManagement();
+    }
+
+    // STOCK MANAGEMENT
+    function renderStockManagement() {
+      const select = document.getElementById('stock-product');
+      const list = document.getElementById('stock-movement-list');
+      if (!select || !list) return;
+      const previous = select.value;
+      const products = appData.catalog.filter(m => m.type !== 'jasa');
+      select.innerHTML = products.length ? products.map(m => `<option value="${Number(m.id)}">${escapeHTML(m.name)} (stok: ${Math.round(toNonNegativeNumber(m.stock,0))})</option>`).join('') : '<option value="">Belum ada produk</option>';
+      if (products.some(m => String(m.id) === previous)) select.value = previous;
+      const movements = (appData.stockMovements || []).slice(0, 50);
+      list.innerHTML = movements.length ? movements.map(m => {
+        const incoming = Number(m.qty) > 0;
+        const label = m.type === 'sale' ? 'Penjualan' : (m.type === 'opname' ? 'Stok opname' : (m.type === 'return' ? 'Koreksi stok' : 'Stok masuk'));
+        return `<div class="flex items-center justify-between gap-2 text-xs border-b border-slate-100 pb-2"><div class="min-w-0"><div class="font-semibold text-slate-700 truncate">${escapeHTML(m.productName || 'Produk')} · ${label}</div><div class="text-[10px] text-slate-400">${escapeHTML(m.dateTime || '')} · ${escapeHTML(m.note || '')}</div></div><div class="text-right shrink-0"><div class="font-bold ${incoming ? 'text-emerald-600' : 'text-rose-600'}">${incoming ? '+' : ''}${Number(m.qty) || 0}</div><div class="text-[10px] text-slate-400">Sisa ${Number(m.stockAfter) || 0}</div></div></div>`;
+      }).join('') : '<p class="text-xs text-slate-400">Belum ada pergerakan stok</p>';
+    }
+    function applyStockAdjustment() {
+      const id = Number(document.getElementById('stock-product').value);
+      const amountRaw = document.getElementById('stock-quantity').value;
+      const amount = Number(amountRaw);
+      const mode = document.getElementById('stock-action').value;
+      const product = appData.catalog.find(m => Number(m.id) === id);
+      if (!product) return showToast('Pilih produk terlebih dahulu');
+      if (amountRaw === '' || !Number.isFinite(amount) || amount < 0) return showToast('Masukkan jumlah stok yang valid');
+      const oldStock = Math.round(toNonNegativeNumber(product.stock, 0));
+      const nextStock = mode === 'in' ? oldStock + Math.round(amount) : Math.round(amount);
+      const delta = nextStock - oldStock;
+      product.stock = nextStock;
+      appData.stockMovements.unshift({ id: Date.now(), dateTime: getFormattedDateTime(), productId: product.id, productName: product.name, type: mode === 'in' ? 'in' : 'opname', qty: delta, stockAfter: nextStock, note: mode === 'in' ? 'Penambahan stok' : `Penyesuaian dari ${oldStock}` });
+      document.getElementById('stock-quantity').value = '';
+      persistData(); renderCatalog(); renderQuickMenu(); renderStockManagement(); renderDashboard();
+      showToast(mode === 'in' ? 'Stok masuk berhasil dicatat' : 'Stok berhasil disesuaikan');
     }
 
     // DASHBOARD SUMMARY
@@ -1946,6 +2048,7 @@
       loadSettingsUI();
       renderQuickMenu();
       renderCatalog();
+      renderStockManagement();
       renderHistory();
       renderReceipt();
       showToast('Aplikasi direset ke awal');
@@ -2023,7 +2126,7 @@
         new Uint8Array([0x1B, 0x45, 0x01]),
         encoder.encode((appData.settings.storeName || 'NOTAKU POS') + NL),
         new Uint8Array([0x1B, 0x45, 0x00]),
-        encoder.encode('UJI CETAK NOTAKU POS v0.1.3' + NL),
+        encoder.encode('UJI CETAK NOTAKU POS v0.2.1' + NL),
         new Uint8Array([0x1B, 0x61, 0x00]),
         encoder.encode(dash),
         encoder.encode(lrLine('Kiri', 'Kanan OK', W) + NL),

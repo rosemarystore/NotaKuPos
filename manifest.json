@@ -1,8 +1,8 @@
 {
-  "name": "NotaKu POS v0.2.0 — POS Universal Offline",
+  "name": "NotaKu POS v0.2.1 — POS Universal Offline",
   "short_name": "NotaKu POS",
-  "version": "0.2.0",
-  "description": "Aplikasi POS universal offline-first untuk toko, jasa, dan loket PPOB.",
+  "version": "0.2.1",
+  "description": "POS universal offline-first dengan pengelolaan stok dan kasir efisien.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f1f5f9",
