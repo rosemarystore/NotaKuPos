@@ -15,6 +15,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="./supabase-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
@@ -652,7 +653,7 @@
           </div>
 
           <!-- PRINT & SAVE BUTTONS -->
-          <div class="grid grid-cols-3 gap-2 pt-1">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
             <button onclick="saveCurrentTransaction()" class="py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
               Simpan
             </button>
@@ -661,6 +662,9 @@
             </button>
             <button onclick="printSystem()" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
               Cetak / PDF
+            </button>
+            <button onclick="saveReceiptAsJpg()" class="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shadow-xs">
+              Simpan JPG
             </button>
           </div>
         </div>
@@ -2309,6 +2313,42 @@
         saveCurrentTransaction(true);
       }
       window.print();
+    }
+
+    // Ekspor pratinjau struk menjadi file gambar JPG.
+    async function saveReceiptAsJpg() {
+      const receipt = document.getElementById('receipt-printable');
+      if (!receipt || !receipt.innerHTML.trim()) renderReceipt();
+      if (typeof html2canvas !== 'function') {
+        showToast('Fitur JPG membutuhkan koneksi internet untuk memuat komponen gambar.', true);
+        return;
+      }
+      const target = document.getElementById('receipt-printable');
+      const button = document.querySelector('button[onclick="saveReceiptAsJpg()"]');
+      const oldLabel = button ? button.textContent : '';
+      try {
+        if (button) { button.disabled = true; button.textContent = 'Membuat JPG...'; }
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        const canvas = await html2canvas(target, {
+          scale: 3, backgroundColor: '#ffffff', useCORS: true, logging: false,
+          scrollX: 0, scrollY: -window.scrollY
+        });
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.95));
+        if (!blob) throw new Error('Gambar JPG gagal dibuat.');
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        link.href = url;
+        link.download = `NotaKu-Struk-${stamp}.jpg`;
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('Struk berhasil disimpan sebagai JPG');
+      } catch (error) {
+        console.error('Ekspor JPG gagal:', error);
+        showToast('Gagal membuat JPG: ' + (error.message || 'Terjadi kesalahan'), true);
+      } finally {
+        if (button) { button.disabled = false; button.textContent = oldLabel; }
+      }
     }
 
     function openInstallModal() { document.getElementById('install-modal').classList.remove('hidden'); }
