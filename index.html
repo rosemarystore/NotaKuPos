@@ -7,12 +7,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NotaKu POS" />
-  <title>NotaKu POS v0.2.1 — POS Universal Offline</title>
+  <title>NotaKu POS v0.3.1 — POS Universal Offline</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
@@ -58,6 +60,25 @@
 </head>
 <body class="min-h-screen flex flex-col pb-16 md:pb-0">
 
+  <!-- AUTHENTICATION GATE -->
+  <div id="auth-gate" class="hidden fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 my-auto">
+      <div class="flex items-center gap-3 mb-6"><div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl font-black">N</div><div><h1 class="text-xl font-extrabold text-slate-900">NotaKu POS</h1><p class="text-xs text-slate-500">Satu toko · Banyak pengguna · Multi-perangkat</p></div></div>
+      <div id="auth-setup-warning" class="hidden rounded-xl bg-amber-50 border border-amber-200 text-amber-800 p-3 text-xs mb-4">Backend belum dikonfigurasi. Isi <b>supabase-config.js</b> dan jalankan SQL pada <b>supabase-schema.sql</b>. Aplikasi tetap dapat digunakan dalam mode lokal tanpa akun bersama.</div>
+      <div class="flex gap-2 bg-slate-100 p-1 rounded-xl mb-5"><button id="auth-tab-login" onclick="setAuthMode('login')" class="flex-1 py-2 rounded-lg text-sm font-bold bg-white shadow-sm">Masuk</button><button id="auth-tab-register" onclick="setAuthMode('register')" class="flex-1 py-2 rounded-lg text-sm font-semibold text-slate-500">Daftar</button></div>
+      <form id="auth-form" onsubmit="submitAuth(event)" class="space-y-3">
+        <div id="auth-name-wrap" class="hidden"><label class="block text-xs font-semibold text-slate-600 mb-1">Nama lengkap</label><input id="auth-name" type="text" autocomplete="name" placeholder="Masukkan nama lengkap" class="w-full rounded-xl px-3 py-3" /></div>
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Email</label><input id="auth-email" type="email" required autocomplete="email" placeholder="Masukkan alamat email" class="w-full rounded-xl px-3 py-3" /></div>
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Password</label><input id="auth-password" type="password" required minlength="8" autocomplete="current-password" placeholder="Masukkan password (min. 8 karakter)" class="w-full rounded-xl px-3 py-3" /></div>
+        <div id="auth-store-wrap" class="hidden"><label class="block text-xs font-semibold text-slate-600 mb-1">Nama toko (untuk pemilik baru)</label><input id="auth-store" type="text" placeholder="Masukkan nama toko" class="w-full rounded-xl px-3 py-3" /></div>
+        <button id="auth-submit" type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">Masuk</button>
+      </form>
+      <div id="auth-join-wrap" class="hidden mt-5 pt-4 border-t border-slate-200 space-y-2"><p class="text-xs font-bold text-slate-700">Bergabung ke toko yang sudah ada</p><input id="auth-join-code" type="text" placeholder="Masukkan kode undangan toko" class="w-full rounded-xl px-3 py-3 uppercase"/><button onclick="joinStoreWithCode()" class="w-full py-2.5 rounded-xl border border-blue-200 text-blue-700 text-sm font-bold">Gabung dengan kode</button></div>
+      <p id="auth-message" class="text-xs text-center text-slate-500 mt-4" aria-live="polite">Gunakan akun untuk menyinkronkan data toko antar perangkat.</p>
+      <button id="auth-local-continue" onclick="continueLocalMode()" class="hidden w-full mt-3 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Lanjutkan tanpa akun (perangkat ini saja)</button>
+    </div>
+  </div>
+
   <!-- TOP NAVBAR -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
@@ -66,7 +87,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-slate-900 text-base leading-tight">NotaKu POS</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.2.1</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.3.1</span>
           </div>
           <p class="text-[11px] text-slate-500 hidden sm:block">Universal Business POS · Offline-first</p>
         </div>
@@ -404,6 +425,32 @@
                 </div>
               </div>
             </div>
+
+            <!-- PEMBAYARAN PPOB & PRATINJAU NOTA DI BAGIAN BAWAH -->
+            <div id="ppob-payment-panel" class="bg-white rounded-2xl border border-blue-200 p-4 shadow-2xs space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">Pembayaran PPOB</h3>
+                <span class="text-[10px] font-semibold rounded-full bg-blue-50 text-blue-700 px-2 py-1">Ringkasan loket</span>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+                <div class="flex justify-between text-xs text-slate-600"><span>Nominal layanan + admin</span><strong id="ppob-total-display">Rp 0</strong></div>
+                <div class="flex items-center justify-between gap-3">
+                  <label for="ppob-cash-paid" class="text-xs font-semibold text-slate-700">Uang diterima (Rp)</label>
+                  <input type="number" id="ppob-cash-paid" value="0" min="0" oninput="clampNonNegative(this); renderReceipt()" class="w-40 border border-slate-200 rounded-lg px-3 py-2 text-sm font-semibold text-right bg-white" />
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="setPpobCashExact()" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">Uang Pas</button>
+                  <button onclick="addPpobCash(10000)" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">+10.000</button>
+                  <button onclick="addPpobCash(20000)" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">+20.000</button>
+                  <button onclick="addPpobCash(50000)" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">+50.000</button>
+                </div>
+                <div class="flex justify-between border-t border-slate-200 pt-2 text-xs"><span class="font-semibold text-slate-700">Kembalian</span><strong id="ppob-change-display" class="text-emerald-700">Rp 0</strong></div>
+              </div>
+              <button onclick="openReceiptPreview()" class="w-full py-3 rounded-xl border border-blue-200 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">
+                ▤ Pratinjau Nota PPOB
+              </button>
+              <p class="text-[10px] text-slate-500 text-center">Pratinjau nota mengikuti jenis layanan PPOB yang dipilih di atas.</p>
+            </div>
           </div>
         </section>
 
@@ -472,7 +519,13 @@
             <div class="bg-white border border-slate-200 rounded-2xl p-4"><span class="text-xl">📊</span><h3 class="font-bold text-sm mt-2">Laporan ringkas</h3><p class="text-xs text-slate-500 mt-1">Ringkasan penjualan tersedia pada Dashboard dan Riwayat. Laporan laba rugi terperinci menyusul setelah data HPP dan mutasi stok diterapkan.</p></div>
             <div class="bg-white border border-slate-200 rounded-2xl p-4"><span class="text-xl">👥</span><h3 class="font-bold text-sm mt-2">Pelanggan & supplier</h3><p class="text-xs text-slate-500 mt-1">Disiapkan dalam struktur data lokal untuk pengembangan modul berikutnya.</p></div>
           </div>
-          <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4"><p class="text-xs text-blue-800"><strong>Mode offline:</strong> transaksi toko, katalog, pengaturan, dan backup bekerja di perangkat ini. Layanan PPOB yang memerlukan verifikasi penyedia tetap membutuhkan internet.</p></div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-3"><div><h3 class="font-bold text-sm">Akun & anggota toko</h3><p id="account-summary" class="text-xs text-slate-500 mt-1">Mode lokal · belum masuk</p></div><span id="account-role" class="text-[10px] rounded-full bg-slate-100 px-2.5 py-1 font-bold text-slate-600">LOKAL</span></div>
+            <div id="store-owner-tools" class="hidden space-y-2"><p class="text-xs text-slate-600">Bagikan kode undangan ini kepada karyawan. Mereka dapat mendaftar lalu memasukkan kode untuk bergabung ke toko yang sama.</p><div class="flex gap-2"><input id="store-invite-code" readonly placeholder="Belum ada kode undangan" class="min-w-0 flex-1 text-center font-mono tracking-widest"/><button onclick="createStoreInvite()" class="px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">Buat kode</button><button onclick="copyStoreInvite()" class="px-3 py-2 rounded-lg border text-xs font-bold">Salin</button></div></div>
+            <div class="flex flex-wrap gap-2"><button id="account-login-btn" onclick="openAuthGate()" class="px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">Masuk / Daftar</button><button id="account-logout-btn" onclick="signOutNotaKu()" class="hidden px-3 py-2 rounded-lg border border-rose-200 text-rose-600 text-xs font-bold">Keluar akun</button></div>
+            <p id="cloud-sync-status" class="text-[11px] text-slate-500">Sinkronisasi cloud belum aktif.</p>
+          </div>
+          <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4"><p class="text-xs text-blue-800"><strong>Mode offline:</strong> transaksi, katalog, pengaturan, dan backup tetap tersimpan di perangkat. Saat online, data akun tersinkron ke cloud. Gunakan backup berkala.</p></div>
         </section>
 
         <!-- TAB: PENGATURAN -->
@@ -629,13 +682,13 @@
   <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 border border-slate-200">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.2.1</h3>
+        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.3.1</h3>
         <button onclick="closeInstallModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
       </div>
       <div class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
         <p><strong>1. Install Langsung (PWA - Android / iOS / Windows):</strong><br/>
         Buka aplikasi ini melalui GitHub Pages atau server HTTPS, lalu ketuk tombol <strong>+ Install App</strong> di pojok kanan atas atau pilih menu browser <em>"Tambahkan ke Layar Utama" (Add to Home Screen)</em>.</p>
-        <p><strong>2. Versi 0.2.0:</strong><br/>
+        <p><strong>2. Versi 0.3.1:</strong><br/>
         Navigasi baru, dashboard usaha, katalog dengan harga modal dan stok awal, serta penyimpanan lokal IndexedDB dengan kompatibilitas data versi sebelumnya.</p>
       </div>
       <button onclick="closeInstallModal()" class="w-full py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">Mengerti</button>
@@ -715,6 +768,74 @@
 
     // STATE & STORAGE
     const STORAGE_KEY = 'notaku_pos_v0_1_data';
+
+    // SUPABASE AUTH + SHARED STORE SYNC
+    const SUPABASE_URL = window.NOTAKU_SUPABASE_URL || '';
+    const SUPABASE_ANON_KEY = window.NOTAKU_SUPABASE_ANON_KEY || '';
+    const cloudConfigured = !!(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase?.createClient);
+    const supabaseClient = cloudConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
+    let authMode = 'login', authSession = null, currentStoreId = null, currentStoreRole = null, cloudReady = false, cloudChannel = null, cloudWriteTimer = null;
+    function setAuthMode(mode) {
+      authMode = mode === 'register' ? 'register' : 'login';
+      document.getElementById('auth-tab-login').className = `flex-1 py-2 rounded-lg text-sm font-bold ${authMode==='login'?'bg-white shadow-sm':'text-slate-500'}`;
+      document.getElementById('auth-tab-register').className = `flex-1 py-2 rounded-lg text-sm font-bold ${authMode==='register'?'bg-white shadow-sm':'text-slate-500'}`;
+      document.getElementById('auth-name-wrap').classList.toggle('hidden', authMode !== 'register');
+      document.getElementById('auth-store-wrap').classList.toggle('hidden', authMode !== 'register');
+      document.getElementById('auth-submit').textContent = authMode === 'register' ? 'Buat akun pemilik' : 'Masuk';
+      document.getElementById('auth-password').autocomplete = authMode === 'register' ? 'new-password' : 'current-password';
+    }
+    function openAuthGate() { const gate=document.getElementById('auth-gate'); gate.classList.remove('hidden'); gate.classList.add('flex'); setAuthMode('login'); }
+    function closeAuthGate() { const gate=document.getElementById('auth-gate'); gate.classList.add('hidden'); gate.classList.remove('flex'); }
+    function authMessage(msg, error=false) { const el=document.getElementById('auth-message'); el.textContent=msg; el.className=`text-xs text-center mt-4 ${error?'text-rose-600':'text-slate-500'}`; }
+    function continueLocalMode() { closeAuthGate(); showToast('Mode lokal aktif. Data hanya tersimpan di perangkat ini.'); }
+    async function submitAuth(event) {
+      event.preventDefault(); if (!supabaseClient) { authMessage('Supabase belum dikonfigurasi. Isi supabase-config.js terlebih dahulu.', true); return; }
+      const email=document.getElementById('auth-email').value.trim(), password=document.getElementById('auth-password').value;
+      const btn=document.getElementById('auth-submit'); btn.disabled=true; btn.textContent='Memproses…';
+      try {
+        if (authMode==='register') {
+          const name=document.getElementById('auth-name').value.trim(), storeName=document.getElementById('auth-store').value.trim();
+          if (!name || !storeName) throw new Error('Nama dan nama toko wajib diisi.');
+          const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:name}}}); if(error) throw error;
+          if (!data.session) { localStorage.setItem('notaku_pending_store_name',storeName); authMessage('Pendaftaran berhasil. Periksa email untuk konfirmasi, lalu masuk. Nama toko akan dipakai saat akun pertama kali masuk.'); setAuthMode('login'); return; }
+          authSession=data.session; const {error:storeErr}=await supabaseClient.rpc('notaku_create_store',{p_store_name:storeName}); if(storeErr) throw storeErr;
+        } else { const {data,error}=await supabaseClient.auth.signInWithPassword({email,password}); if(error) throw error; authSession=data.session; }
+        await activateCloudAccount();
+      } catch(err) { authMessage(err.message || 'Tidak dapat memproses akun.', true); }
+      finally { btn.disabled=false; btn.textContent=authMode==='register'?'Buat akun pemilik':'Masuk'; }
+    }
+    async function activateCloudAccount() {
+      if (!supabaseClient) return;
+      const {data:{session}}=await supabaseClient.auth.getSession(); authSession=session; if(!session) return;
+      const {data:members,error}=await supabaseClient.from('notaku_store_members').select('store_id,role').limit(1).maybeSingle();
+      if(error) throw error;
+      if(!members && localStorage.getItem('notaku_pending_store_name')) { const pending=localStorage.getItem('notaku_pending_store_name'); const {error:createErr}=await supabaseClient.rpc('notaku_create_store',{p_store_name:pending}); if(createErr) throw createErr; localStorage.removeItem('notaku_pending_store_name'); return activateCloudAccount(); }
+      if(!members) { document.getElementById('auth-join-wrap').classList.remove('hidden'); authMessage('Akun belum terhubung ke toko. Masukkan kode undangan dari pemilik toko.'); openAuthGate(); return; }
+      currentStoreId=members.store_id; currentStoreRole=members.role;
+      const {data:cloudRow,error:readErr}=await supabaseClient.from('notaku_store_data').select('payload,updated_at').eq('store_id',currentStoreId).maybeSingle(); if(readErr) throw readErr;
+      if(cloudRow?.payload) { appData=validateAndMigrateAppData(cloudRow.payload); await writeIndexedData(appData); try{localStorage.setItem(STORAGE_KEY,JSON.stringify(appData));}catch(_){} }
+      else { await supabaseClient.from('notaku_store_data').upsert({store_id:currentStoreId,payload:appData,updated_by:session.user.id}); }
+      cloudReady=true; closeAuthGate(); updateAccountUI(); refreshAllViews(); subscribeStoreChanges();
+      document.getElementById('cloud-sync-status').textContent='Cloud aktif · '+(navigator.onLine?'tersambung':'offline, menunggu koneksi');
+    }
+    function refreshAllViews() { loadSettingsUI(); renderQuickMenu(); renderCart(); renderCatalog(); renderHistory(); renderDashboard(); renderStockManagement(); renderReceipt(); }
+    function updateAccountUI() {
+      const signed=!!authSession; document.getElementById('account-summary').textContent=signed?`${authSession.user.email} · ${currentStoreId?'Toko tersambung':'Belum terhubung ke toko'}`:'Mode lokal · belum masuk';
+      document.getElementById('account-role').textContent=signed?(currentStoreRole==='owner'?'PEMILIK':'KASIR'):'LOKAL';
+      document.getElementById('store-owner-tools').classList.toggle('hidden',!signed||currentStoreRole!=='owner');
+      document.getElementById('account-login-btn').classList.toggle('hidden',signed); document.getElementById('account-logout-btn').classList.toggle('hidden',!signed);
+    }
+    async function signOutNotaKu() { if(!supabaseClient) return; await supabaseClient.auth.signOut(); authSession=null; currentStoreId=null; currentStoreRole=null; cloudReady=false; if(cloudChannel) supabaseClient.removeChannel(cloudChannel); updateAccountUI(); openAuthGate(); authMessage('Kamu telah keluar dari akun.'); }
+    async function createStoreInvite() { try { const {data,error}=await supabaseClient.rpc('notaku_create_invite'); if(error) throw error; document.getElementById('store-invite-code').value=data; showToast('Kode undangan berhasil dibuat.'); } catch(e){showToast(e.message||'Gagal membuat kode undangan.');} }
+    function copyStoreInvite() { const code=document.getElementById('store-invite-code').value; if(!code) return showToast('Buat kode undangan terlebih dahulu.'); navigator.clipboard?.writeText(code).then(()=>showToast('Kode undangan disalin.')).catch(()=>showToast('Tidak dapat menyalin kode.')); }
+    async function joinStoreWithCode() { try { const code=document.getElementById('auth-join-code').value.trim().toUpperCase(); if(!code) throw new Error('Masukkan kode undangan.'); const {error}=await supabaseClient.rpc('notaku_join_store',{p_invite_code:code}); if(error) throw error; await activateCloudAccount(); } catch(e){authMessage(e.message||'Gagal bergabung ke toko.',true);} }
+    async function pushCloudData() { if(!cloudReady||!supabaseClient||!currentStoreId||!navigator.onLine) return; try { const {error}=await supabaseClient.from('notaku_store_data').upsert({store_id:currentStoreId,payload:appData,updated_by:authSession?.user?.id,updated_at:new Date().toISOString()},{onConflict:'store_id'}); if(error) throw error; document.getElementById('cloud-sync-status').textContent='Cloud tersinkron · '+new Date().toLocaleTimeString('id-ID'); } catch(e){document.getElementById('cloud-sync-status').textContent='Belum tersinkron · perubahan aman di perangkat';} }
+    function subscribeStoreChanges() {
+      if(!supabaseClient||!currentStoreId) return; if(cloudChannel) supabaseClient.removeChannel(cloudChannel);
+      cloudChannel=supabaseClient.channel('notaku-store-'+currentStoreId).on('postgres_changes',{event:'UPDATE',schema:'public',table:'notaku_store_data',filter:'store_id=eq.'+currentStoreId},async payload=>{ if(payload.new?.payload){ appData=validateAndMigrateAppData(payload.new.payload); await writeIndexedData(appData); try{localStorage.setItem(STORAGE_KEY,JSON.stringify(appData));}catch(_){} refreshAllViews(); document.getElementById('cloud-sync-status').textContent='Data toko diperbarui dari perangkat lain.'; } }).subscribe();
+    }
+    window.addEventListener('online',()=>{ if(cloudReady){pushCloudData();document.getElementById('cloud-sync-status').textContent='Koneksi kembali · sinkronisasi berjalan';} });
+
     const defaultData = {
       settings: {
         storeName: 'IRINE ADLER',
@@ -869,6 +990,7 @@
         const status = document.getElementById('storage-status');
         if (status) status.textContent = '● Mode penyimpanan cadangan';
       });
+      if (cloudReady) { clearTimeout(cloudWriteTimer); cloudWriteTimer=setTimeout(pushCloudData, 900); }
       return localOk;
     }
     async function hydrateIndexedDB() {
@@ -1289,6 +1411,8 @@
           tagihan,
           admin,
           totalByr: tagihan + admin,
+          paid: Math.round(toNonNegativeNumber(document.getElementById('ppob-cash-paid')?.value, 0)),
+          change: Math.max(0, Math.round(toNonNegativeNumber(document.getElementById('ppob-cash-paid')?.value, 0)) - (tagihan + admin)),
           sn: document.getElementById('pln-sn').value.trim(),
           f1: document.getElementById('pln-footer1').value,
           f2: document.getElementById('pln-footer2').value
@@ -1312,7 +1436,9 @@
           sn: document.getElementById('ppob-sn').value,
           amt,
           adm,
-          tot: amt + adm
+          tot: amt + adm,
+          paid: Math.round(toNonNegativeNumber(document.getElementById('ppob-cash-paid')?.value, 0)),
+          change: Math.max(0, Math.round(toNonNegativeNumber(document.getElementById('ppob-cash-paid')?.value, 0)) - (amt + adm))
         };
       }
     }
@@ -1391,6 +1517,8 @@
               <tr><td class="py-0.5">TAGIHAN</td><td>:</td><td>${formatRp(snap.tagihan)}</td></tr>
               <tr><td class="py-0.5">ADM LOKET</td><td>:</td><td>${formatRp(snap.admin)}</td></tr>
               <tr><td class="py-0.5 font-semibold">TOTAL BYR</td><td>:</td><td class="font-semibold">Rp ${formatRp(snap.totalByr)}</td></tr>
+              <tr><td class="py-0.5">UANG DITERIMA</td><td>:</td><td>Rp ${formatRp(snap.paid || 0)}</td></tr>
+              <tr><td class="py-0.5 font-semibold">KEMBALIAN</td><td>:</td><td class="font-semibold">Rp ${formatRp(snap.change || 0)}</td></tr>
             </tbody>
           </table>
           <div class="text-center my-3 space-y-1">
@@ -1423,6 +1551,8 @@
               <tr><td class="py-0.5">NOMINAL</td><td>:</td><td>Rp ${formatRp(snap.amt)}</td></tr>
               <tr><td class="py-0.5">ADM LOKET</td><td>:</td><td>Rp ${formatRp(snap.adm)}</td></tr>
               <tr><td class="py-0.5 font-bold">TOTAL BYR</td><td>:</td><td class="font-bold">Rp ${formatRp(snap.tot)}</td></tr>
+              <tr><td class="py-0.5">UANG DITERIMA</td><td>:</td><td>Rp ${formatRp(snap.paid || 0)}</td></tr>
+              <tr><td class="py-0.5 font-bold">KEMBALIAN</td><td>:</td><td class="font-bold">Rp ${formatRp(snap.change || 0)}</td></tr>
             </tbody>
           </table>
           ${snap.ppobCat === 'pln_token' && snap.tokenCode ? `
@@ -1441,9 +1571,32 @@
       }
     }
 
+    function updatePpobPaymentSummary(snap) {
+      if (!snap || snap.type === 'toko') return;
+      const total = snap.type === 'pln_tagihan' ? snap.totalByr : snap.tot;
+      const totalEl = document.getElementById('ppob-total-display');
+      const changeEl = document.getElementById('ppob-change-display');
+      if (totalEl) totalEl.textContent = `Rp ${formatRp(total)}`;
+      if (changeEl) changeEl.textContent = `Rp ${formatRp(snap.change || 0)}`;
+    }
+
+    function setPpobCashExact() {
+      const snap = buildCurrentReceiptSnapshot();
+      const total = snap.type === 'pln_tagihan' ? snap.totalByr : snap.tot;
+      document.getElementById('ppob-cash-paid').value = total;
+      renderReceipt();
+    }
+
+    function addPpobCash(amount) {
+      const input = document.getElementById('ppob-cash-paid');
+      input.value = Math.max(0, Math.round(toNonNegativeNumber(input.value, 0))) + amount;
+      renderReceipt();
+    }
+
     function renderReceipt() {
       loadedHistoryEntry = null;
       const snap = buildCurrentReceiptSnapshot();
+      updatePpobPaymentSummary(snap);
       renderReceiptFromSnapshot(snap);
     }
 
@@ -1595,6 +1748,8 @@
         pushCmd(BOLD_ON);
         pushLines(kvLine('TOTAL BYR', 'Rp ' + formatRp(snap.totalByr), lblW, W));
         pushCmd(BOLD_OFF);
+        pushLines(kvLine('UANG DITERIMA', 'Rp ' + formatRp(snap.paid || 0), lblW, W));
+        pushLines(kvLine('KEMBALIAN', 'Rp ' + formatRp(snap.change || 0), lblW, W));
 
         pushText(NL);
         pushCmd(ALIGN_CENTER);
@@ -1641,6 +1796,8 @@
         pushCmd(BOLD_ON);
         pushLines(kvLine('TOTAL BYR', 'Rp ' + formatRp(snap.tot), lblW, W));
         pushCmd(BOLD_OFF);
+        pushLines(kvLine('UANG DITERIMA', 'Rp ' + formatRp(snap.paid || 0), lblW, W));
+        pushLines(kvLine('KEMBALIAN', 'Rp ' + formatRp(snap.change || 0), lblW, W));
 
         if (snap.ppobCat === 'pln_token' && snap.tokenCode) {
           pushText(dash);
@@ -2164,6 +2321,10 @@
       renderQuickMenu(); renderCart(); setPosMode('toko'); setSettingsSubtab('identitas');
       switchTab('dashboard'); updateClockFields(); renderDashboard();
       clockInterval = setInterval(updateClockFields, 1000);
+      document.getElementById('auth-setup-warning').classList.toggle('hidden', cloudConfigured);
+      document.getElementById('auth-local-continue').classList.toggle('hidden', cloudConfigured);
+      updateAccountUI();
+      if (cloudConfigured) { openAuthGate(); try { const {data:{session}}=await supabaseClient.auth.getSession(); if(session) await activateCloudAccount(); else authMessage('Masuk atau daftar untuk mengakses data toko bersama.'); supabaseClient.auth.onAuthStateChange((_event,session)=>{authSession=session; if(session&&!currentStoreId) setTimeout(()=>activateCloudAccount().catch(e=>authMessage(e.message,true)),0);}); } catch(e) { authMessage(e.message||'Koneksi akun gagal.',true); } }
     }
     initializeNotaKu();
   </script>
