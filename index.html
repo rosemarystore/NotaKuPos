@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NotaKu POS" />
-  <title>NotaKu POS v0.3.1 — POS Universal Offline</title>
+  <title>NotaKu POS v0.3.3 — POS Universal Offline</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -36,6 +36,20 @@
       padding: 0.375rem 0.625rem;
       background-color: #f8fafc;
       color: #0f172a;
+    }
+
+
+    .void-watermark {
+      border: 2px dashed #e11d48;
+      color: #e11d48;
+      background: #fff1f2;
+      padding: 4px 6px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      border-radius: 4px;
     }
 
     .font-receipt { font-family: 'JetBrains Mono', 'Courier New', monospace; }
@@ -88,7 +102,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-slate-900 text-base leading-tight">NotaKu POS</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.3.1</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.3.3</span>
           </div>
           <p class="text-[11px] text-slate-500 hidden sm:block">Universal Business POS · Offline-first</p>
         </div>
@@ -136,9 +150,9 @@
             <button onclick="switchTab('kasir')" class="mt-5 bg-white text-blue-700 font-bold text-sm rounded-xl px-4 py-2.5 hover:bg-blue-50">＋ Transaksi baru</button>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="bg-white border border-slate-200 rounded-2xl p-3.5"><p class="text-[11px] text-slate-500">Penjualan hari ini</p><p id="dash-sales" class="text-lg font-bold text-slate-900 mt-1">Rp 0</p></div>
-            <div class="bg-white border border-slate-200 rounded-2xl p-3.5"><p class="text-[11px] text-slate-500">Transaksi</p><p id="dash-count" class="text-lg font-bold text-slate-900 mt-1">0</p></div>
-            <div class="bg-white border border-slate-200 rounded-2xl p-3.5"><p class="text-[11px] text-slate-500">Nilai stok awal*</p><p id="dash-stock" class="text-lg font-bold text-slate-900 mt-1">Rp 0</p></div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5"><p class="text-[11px] text-slate-500">Penjualan aktif hari ini</p><p id="dash-sales" class="text-lg font-bold text-slate-900 mt-1">Rp 0</p><p id="dash-void-today" class="text-[10px] text-rose-600 font-semibold mt-0.5">Void hari ini: Rp 0</p></div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5"><p class="text-[11px] text-slate-500">Transaksi aktif</p><p id="dash-count" class="text-lg font-bold text-slate-900 mt-1">0</p><p id="dash-void-count" class="text-[10px] text-slate-400 mt-0.5">0 dibatalkan</p></div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5"><p class="text-[11px] text-slate-500">Nilai stok*</p><p id="dash-stock" class="text-lg font-bold text-slate-900 mt-1">Rp 0</p></div>
             <div class="bg-white border border-slate-200 rounded-2xl p-3.5"><p class="text-[11px] text-slate-500">Katalog aktif</p><p id="dash-products" class="text-lg font-bold text-slate-900 mt-1">0</p></div>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -497,17 +511,33 @@
         <section id="tab-riwayat" class="tab-section hidden space-y-4">
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-base font-bold text-slate-800">Riwayat Transaksi</h2>
-              <div class="flex items-center gap-1.5">
+              <div>
+                <h2 class="text-base font-bold text-slate-800">Riwayat Transaksi & Void</h2>
+                <p id="history-report-summary" class="text-[11px] text-slate-500 mt-0.5">Total Aktif: Rp 0 · Total Void: Rp 0</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
                 <select id="history-filter" onchange="renderHistory()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50">
                   <option value="all">Semua Nota</option>
+                  <option value="active">Transaksi Aktif</option>
+                  <option value="void">Dibatalkan (Void)</option>
                   <option value="toko">Nota Toko</option>
                   <option value="ppob">Nota PPOB</option>
                 </select>
-                <button onclick="clearAllHistory()" class="text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg font-medium">Hapus Semua</button>
+                <button onclick="clearAllHistory()" class="text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg font-medium">Bersihkan Riwayat</button>
               </div>
             </div>
             <div id="history-list" class="divide-y divide-slate-100"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">Riwayat Aktivitas & Audit</h3>
+                <p class="text-[11px] text-slate-500">Catatan pembatalan transaksi (void), pengaturan PIN, izin kasir, dan reset PIN.</p>
+              </div>
+              <span id="activity-log-count" class="text-[11px] text-slate-400">0 log</span>
+            </div>
+            <div id="activity-log-list" class="divide-y divide-slate-100 max-h-72 overflow-y-auto"></div>
           </div>
         </section>
 
@@ -531,10 +561,11 @@
 
         <!-- TAB: PENGATURAN -->
         <section id="tab-pengaturan" class="tab-section hidden space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-2 shadow-2xs flex gap-1">
-            <button onclick="setSettingsSubtab('identitas')" data-sub="identitas" class="sub-btn flex-1 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">Identitas Toko & Loket</button>
-            <button onclick="setSettingsSubtab('printer')" data-sub="printer" class="sub-btn flex-1 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">Printer & Kertas</button>
-            <button onclick="setSettingsSubtab('data')" data-sub="data" class="sub-btn flex-1 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">Cadangan Data</button>
+          <div class="bg-white rounded-2xl border border-slate-200 p-2 shadow-2xs grid grid-cols-2 sm:grid-cols-4 gap-1">
+            <button onclick="setSettingsSubtab('identitas')" data-sub="identitas" class="sub-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">Identitas Toko</button>
+            <button onclick="setSettingsSubtab('printer')" data-sub="printer" class="sub-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">Printer & Kertas</button>
+            <button onclick="setSettingsSubtab('keamanan')" data-sub="keamanan" class="sub-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">Keamanan & PIN</button>
+            <button onclick="setSettingsSubtab('data')" data-sub="data" class="sub-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">Cadangan Data</button>
           </div>
 
           <!-- SUBTAB: IDENTITAS TOKO -->
@@ -613,9 +644,121 @@
             </div>
           </div>
 
+          <!-- SUBTAB: KEAMANAN & PIN -->
+          <div id="subtab-keamanan" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <h2 class="text-base font-bold text-slate-800">Keamanan Pembatalan Transaksi (Void)</h2>
+                  <p class="text-xs text-slate-500">Atur PIN (4–6 digit), fingerprint perangkat, hak pembatalan kasir, dan reset PIN kasir.</p>
+                </div>
+                <span id="pin-status-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">PIN Belum Diatur</span>
+              </div>
+
+              <!-- TAMBAH PIN (saat belum ada PIN) -->
+              <div id="sec-add-pin-box" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+                <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">Tambah PIN Baru</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">PIN Baru (4–6 angka)</label>
+                    <input type="password" inputmode="numeric" maxlength="6" id="new-pin-input" placeholder="Contoh: 123456" class="w-full rounded-lg px-3 py-2 font-mono" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Konfirmasi PIN Baru</label>
+                    <input type="password" inputmode="numeric" maxlength="6" id="new-pin-confirm" placeholder="Ulangi PIN baru" class="w-full rounded-lg px-3 py-2 font-mono" />
+                  </div>
+                </div>
+                <button onclick="handleAddPin()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+                  + Simpan PIN
+                </button>
+              </div>
+
+              <!-- UBAH PIN (saat PIN sudah ada) -->
+              <div id="sec-change-pin-box" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+                <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">Ubah PIN</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">PIN Saat Ini</label>
+                    <input type="password" inputmode="numeric" maxlength="6" id="old-pin-input" placeholder="PIN lama" class="w-full rounded-lg px-3 py-2 font-mono" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">PIN Baru (4–6 angka)</label>
+                    <input type="password" inputmode="numeric" maxlength="6" id="change-pin-new" placeholder="PIN baru" class="w-full rounded-lg px-3 py-2 font-mono" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Konfirmasi PIN Baru</label>
+                    <input type="password" inputmode="numeric" maxlength="6" id="change-pin-confirm" placeholder="Ulangi PIN baru" class="w-full rounded-lg px-3 py-2 font-mono" />
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="handleChangePin()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+                    Simpan Perubahan PIN
+                  </button>
+                  <button onclick="handleClearOwnPin()" class="px-3 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+                    Hapus PIN Saya
+                  </button>
+                </div>
+              </div>
+
+              <!-- FINGERPRINT / BIOMETRIK -->
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">Fingerprint / Biometrik Perangkat</h3>
+                    <p id="biometric-status-text" class="text-[11px] text-slate-500 mt-0.5">Belum terdaftar pada perangkat ini.</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="handleEnrollFingerprint()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                      Daftarkan Fingerprint
+                    </button>
+                    <button onclick="handleDisableFingerprint()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                      Nonaktifkan
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- HAK VOID KASIR & RESET PIN KASIR (PEMILIK) -->
+              <div id="owner-void-management" class="rounded-xl bg-blue-50/60 border border-blue-200 p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">Hak Pembatalan & Reset PIN Kasir (Pemilik)</h3>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-700">OWNER</span>
+                </div>
+
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="set-allow-cashier-void" onchange="handleToggleCashierVoid()" class="rounded text-blue-600" />
+                  <span>Izinkan Kasir melakukan pembatalan transaksi (Void) dengan verifikasi PIN/Fingerprint</span>
+                </label>
+
+                <div class="pt-2 border-t border-blue-200/70 space-y-2">
+                  <p class="text-xs font-semibold text-slate-700">Reset PIN Kasir</p>
+                  <p class="text-[11px] text-slate-500">Pemilik dapat mereset PIN kasir (mengosongkan PIN atau menetapkan PIN reset sementara) dan mencatatnya di riwayat aktivitas.</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                    <div>
+                      <label class="block font-semibold text-slate-600 mb-1">Pilih Kasir / Anggota</label>
+                      <select id="reset-cashier-select" onchange="onResetCashierSelectChange()" class="w-full rounded-lg px-2.5 py-2 bg-white">
+                        <option value="default_cashier">Kasir Umum / Perangkat Kasir</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block font-semibold text-slate-600 mb-1">PIN Reset Sementara (Opsional)</label>
+                      <input type="password" inputmode="numeric" maxlength="6" id="reset-cashier-pin-input" placeholder="Kosongkan agar wajib set baru" class="w-full rounded-lg px-2.5 py-2 bg-white font-mono" />
+                    </div>
+                    <div class="flex items-end">
+                      <button onclick="handleOwnerResetCashierPin()" class="w-full py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold transition">
+                        Reset PIN Kasir
+                      </button>
+                    </div>
+                  </div>
+                  <div id="cashier-pin-status-list" class="text-[11px] text-slate-600 space-y-1 pt-1"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- SUBTAB: CADANGAN DATA -->
           <div id="subtab-data" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4">
-            <h2 class="text-base font-bold text-slate-800">Cadangan & Pemulihan Data (v0.1.3)</h2>
+            <h2 class="text-base font-bold text-slate-800">Cadangan & Pemulihan Data (v0.3.3)</h2>
             <p class="text-xs text-slate-500">Ekspor seluruh katalog menu, identitas toko, dan riwayat transaksi ke file JSON agar aman saat memperbarui aplikasi.</p>
             <div class="flex flex-wrap gap-2">
               <button onclick="exportBackupData()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
@@ -686,7 +829,7 @@
   <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 border border-slate-200">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.3.1</h3>
+        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.3.3</h3>
         <button onclick="closeInstallModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
       </div>
       <div class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
@@ -699,7 +842,56 @@
     </div>
   </div>
 
-  <!-- TOAST -->
+
+  <!-- MODAL VOID TRANSAKSI (ALASAN + VERIFIKASI PIN / FINGERPRINT) -->
+  <div id="void-tx-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5 border border-slate-200 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 class="font-bold text-base text-rose-700">Batalkan Transaksi (Void)</h3>
+          <p class="text-[11px] text-slate-500">Transaksi tetap tersimpan di riwayat sebagai VOID & stok/laporan disesuaikan.</p>
+        </div>
+        <button onclick="closeVoidModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+
+      <div id="void-tx-summary" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1"></div>
+
+      <div class="space-y-2 text-xs">
+        <label class="block font-semibold text-slate-700">Alasan Pembatalan (Wajib)</label>
+        <select id="void-reason-preset" onchange="onVoidReasonPresetChange()" class="w-full rounded-xl px-3 py-2 bg-slate-50">
+          <option value="Salah input barang / nominal">Salah input barang / nominal</option>
+          <option value="Pelanggan membatalkan pesanan">Pelanggan membatalkan pesanan</option>
+          <option value="Salah pilih metode pembayaran">Salah pilih metode pembayaran</option>
+          <option value="Transaksi ganda / duplikat">Transaksi ganda / duplikat</option>
+          <option value="Lainnya">Lainnya (isi detail di bawah)</option>
+        </select>
+        <input type="text" id="void-reason-note" placeholder="Catatan / alasan tambahan pembatalan..." class="w-full rounded-xl px-3 py-2 bg-slate-50" />
+      </div>
+
+      <div id="void-auth-section" class="space-y-2.5 pt-2 border-t border-slate-100 text-xs">
+        <div class="flex items-center justify-between">
+          <label class="font-semibold text-slate-700">Verifikasi Keamanan (PIN / Fingerprint)</label>
+          <span id="void-auth-hint" class="text-[10px] text-slate-500"></span>
+        </div>
+        <input type="password" inputmode="numeric" maxlength="6" id="void-pin-input" placeholder="Masukkan PIN 4–6 digit" class="w-full rounded-xl px-3 py-2.5 bg-slate-50 font-mono text-sm" />
+        <p id="void-modal-error" class="text-[11px] text-rose-600 font-medium hidden"></p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button onclick="confirmVoidWithPin()" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold transition">
+            Verifikasi PIN & Void
+          </button>
+          <button id="btn-void-fingerprint" onclick="confirmVoidWithFingerprint()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">
+            Fingerprint (Biometrik)
+          </button>
+        </div>
+      </div>
+
+      <button onclick="closeVoidModal()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+        Batal / Tutup
+      </button>
+    </div>
+  </div>
+
+    <!-- TOAST -->
   <div id="toast" class="fixed top-16 right-4 z-50 hidden bg-slate-800 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
@@ -875,6 +1067,18 @@
       if (raw.settings && typeof raw.settings === 'object' && !Array.isArray(raw.settings)) {
         const rs = raw.settings;
         const validPapers = ['58mm', '80mm', 'a5', 'a4'];
+        if (rs.security && typeof rs.security === 'object' && !Array.isArray(rs.security)) {
+          base.settings.security = {
+            pinHash: typeof rs.security.pinHash === 'string' ? rs.security.pinHash : '',
+            pinSalt: typeof rs.security.pinSalt === 'string' ? rs.security.pinSalt : '',
+            biometricEnabled: !!rs.security.biometricEnabled,
+            biometricCredentialId: typeof rs.security.biometricCredentialId === 'string' ? rs.security.biometricCredentialId : '',
+            allowCashierVoid: rs.security.allowCashierVoid !== false,
+            failedAttempts: Math.max(0, Math.floor(toNonNegativeNumber(rs.security.failedAttempts, 0))),
+            lockUntil: Math.max(0, Math.floor(toNonNegativeNumber(rs.security.lockUntil, 0))),
+            cashierPins: (rs.security.cashierPins && typeof rs.security.cashierPins === 'object' && !Array.isArray(rs.security.cashierPins)) ? rs.security.cashierPins : {}
+          };
+        }
         base.settings = {
           storeName: typeof rs.storeName === 'string' ? rs.storeName.slice(0, 120) : base.settings.storeName,
           tagline: typeof rs.tagline === 'string' ? rs.tagline.slice(0, 200) : base.settings.tagline,
@@ -912,6 +1116,11 @@
           .map((h, idx) => ({
             id: Number.isFinite(Number(h.id)) ? Number(h.id) : Date.now() + idx,
             mode: h.mode === 'ppob' ? 'ppob' : 'toko',
+            status: h.status === 'void' ? 'void' : 'active',
+            voidReason: typeof h.voidReason === 'string' ? h.voidReason.slice(0, 250) : '',
+            voidedAt: typeof h.voidedAt === 'string' ? h.voidedAt.slice(0, 60) : '',
+            voidedBy: typeof h.voidedBy === 'string' ? h.voidedBy.slice(0, 120) : '',
+            voidAuthMethod: typeof h.voidAuthMethod === 'string' ? h.voidAuthMethod.slice(0, 40) : '',
             dateTime: typeof h.dateTime === 'string' ? h.dateTime.slice(0, 40) : '',
             summary: String(h.summary).slice(0, 300),
             total: Math.round(toNonNegativeNumber(h.total, 0)),
@@ -920,7 +1129,7 @@
           }));
       }
 
-      ['expenses', 'customers', 'suppliers', 'purchases', 'stockMovements'].forEach(key => {
+      ['expenses', 'customers', 'suppliers', 'purchases', 'stockMovements', 'activityLogs'].forEach(key => {
         if (Array.isArray(raw[key])) base[key] = raw[key].slice(0, 5000);
       });
       return base;
@@ -1452,9 +1661,12 @@
       const paper = ['58mm', '80mm', 'a5', 'a4'].includes(snap.paperSize) ? snap.paperSize : appData.settings.paperSize;
       box.className = `bg-white text-slate-900 shadow-md p-4 font-receipt paper-${paper} transition-all`;
 
+      const voidBannerHtml = snap.isVoid
+        ? `<div class="void-watermark">*** DIBATALKAN (VOID) ***${snap.voidReason ? `<div class="text-[10px] font-semibold mt-0.5">Alasan: ${escapeHTML(snap.voidReason)}</div>` : ''}</div>`
+        : '';
       if (snap.type === 'toko') {
         const safeLogo = sanitizeDataUrl(snap.logo);
-        box.innerHTML = `
+        box.innerHTML = `${voidBannerHtml}` + `
           <div class="text-center space-y-0.5 mb-2">
             ${snap.showLogo && safeLogo ? `<img src="${safeLogo}" class="h-10 mx-auto mb-1 object-contain" />` : ''}
             <div class="font-bold text-sm uppercase">${escapeHTML(snap.storeName)}</div>
@@ -1501,7 +1713,7 @@
         const snClean = String(snap.sn || '').trim();
         const snLine1 = snClean.slice(0, 29);
         const snLine2 = snClean.slice(29);
-        box.innerHTML = `
+        box.innerHTML = `${voidBannerHtml}` + `
           <div class="text-left leading-tight mb-3">
             <div class="font-semibold uppercase">${escapeHTML(snap.storeName)}</div>
             <div>${escapeHTML(snap.dt)}</div>
@@ -1538,7 +1750,7 @@
           </div>
         `;
       } else {
-        box.innerHTML = `
+        box.innerHTML = `${voidBannerHtml}` + `
           <div class="text-left leading-tight mb-2">
             <div class="font-bold uppercase">${escapeHTML(snap.storeName)}</div>
             <div class="text-[10px]">${escapeHTML(snap.dt)}</div>
@@ -1905,6 +2117,11 @@
       appData.history.unshift({
         id: Date.now(),
         mode: posMode,
+        status: 'active',
+        voidReason: '',
+        voidedAt: '',
+        voidedBy: '',
+        voidAuthMethod: '',
         dateTime: getFormattedDateTime(),
         summary: summary.slice(0, 300),
         total,
@@ -1921,26 +2138,54 @@
     function renderHistory() {
       const filter = document.getElementById('history-filter').value;
       const list = document.getElementById('history-list');
-      const items = appData.history.filter(h => filter === 'all' || h.mode === filter);
+      const repEl = document.getElementById('history-report-summary');
+
+      const activeTotal = appData.history.filter(x => x.status !== 'void').reduce((s, x) => s + toNonNegativeNumber(x.total, 0), 0);
+      const voidTotal = appData.history.filter(x => x.status === 'void').reduce((s, x) => s + toNonNegativeNumber(x.total, 0), 0);
+      if (repEl) {
+        repEl.textContent = `Total Aktif: Rp ${formatRp(activeTotal)} · Total Void: Rp ${formatRp(voidTotal)}`;
+      }
+
+      const items = appData.history.filter(h => {
+        if (filter === 'all') return true;
+        if (filter === 'active') return h.status !== 'void';
+        if (filter === 'void') return h.status === 'void';
+        return h.mode === filter;
+      });
       if (!items.length) {
         list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada riwayat transaksi</p>`;
+        renderActivityLogs();
         return;
       }
-      list.innerHTML = items.map(h => `
-        <div class="py-3 flex items-center justify-between gap-2 text-xs">
+      list.innerHTML = items.map(h => {
+        const isVoid = h.status === 'void';
+        return `
+        <div class="py-3 flex items-center justify-between gap-2 text-xs ${isVoid ? 'bg-rose-50/40 px-2 rounded-xl' : ''}">
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${h.mode === 'ppob' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">${escapeHTML(h.mode)}</span>
+              ${isVoid
+                ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase bg-rose-100 text-rose-700">VOID</span>`
+                : `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-700">AKTIF</span>`
+              }
               <span class="text-slate-400">${escapeHTML(h.dateTime)}</span>
             </div>
-            <div class="font-semibold text-slate-800 truncate mt-1">${escapeHTML(h.summary)}</div>
-            <div class="font-bold text-slate-900 mt-0.5">Rp ${formatRp(h.total)}</div>
+            <div class="font-semibold text-slate-800 truncate mt-1 ${isVoid ? 'line-through text-slate-500' : ''}">${escapeHTML(h.summary)}</div>
+            <div class="font-bold mt-0.5 ${isVoid ? 'line-through text-rose-700' : 'text-slate-900'}">Rp ${formatRp(h.total)}</div>
+            ${isVoid && h.voidReason ? `<div class="text-[11px] text-rose-700 mt-0.5">Alasan Void: ${escapeHTML(h.voidReason)} ${h.voidedBy ? `(${escapeHTML(h.voidedBy)})` : ''}</div>` : ''}
           </div>
-          <button onclick="reprintHistory(${Number(h.id)})" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-semibold">
-            Lihat / Cetak
-          </button>
+          <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
+            <button onclick="reprintHistory(${Number(h.id)})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-semibold">
+              Lihat / Cetak
+            </button>
+            ${!isVoid ? `<button onclick="openVoidModal(${Number(h.id)})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold border border-rose-200">
+              Void
+            </button>` : ''}
+          </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
+      renderActivityLogs();
     }
 
     function reprintHistory(id) {
@@ -1958,10 +2203,14 @@
     }
 
     function clearAllHistory() {
+      const count = appData.history.length;
+      if (!count) return showToast('Riwayat sudah kosong');
       appData.history = [];
+      addActivityLog('HISTORY_CLEARED', 'Riwayat transaksi dibersihkan', `${count} entri riwayat dihapus`);
       persistData();
       renderHistory();
-      showToast('Riwayat transaksi dihapus');
+      renderDashboard();
+      showToast('Riwayat transaksi dibersihkan & aktivitas dicatat');
     }
 
     function resetNewTransaction() {
@@ -2042,7 +2291,7 @@
       const movements = (appData.stockMovements || []).slice(0, 50);
       list.innerHTML = movements.length ? movements.map(m => {
         const incoming = Number(m.qty) > 0;
-        const label = m.type === 'sale' ? 'Penjualan' : (m.type === 'opname' ? 'Stok opname' : (m.type === 'return' ? 'Koreksi stok' : 'Stok masuk'));
+        const label = m.type === 'sale' ? 'Penjualan' : (m.type === 'void' ? 'Void transaksi' : (m.type === 'opname' ? 'Stok opname' : (m.type === 'return' ? 'Koreksi stok' : 'Stok masuk')));
         return `<div class="flex items-center justify-between gap-2 text-xs border-b border-slate-100 pb-2"><div class="min-w-0"><div class="font-semibold text-slate-700 truncate">${escapeHTML(m.productName || 'Produk')} · ${label}</div><div class="text-[10px] text-slate-400">${escapeHTML(m.dateTime || '')} · ${escapeHTML(m.note || '')}</div></div><div class="text-right shrink-0"><div class="font-bold ${incoming ? 'text-emerald-600' : 'text-rose-600'}">${incoming ? '+' : ''}${Number(m.qty) || 0}</div><div class="text-[10px] text-slate-400">Sisa ${Number(m.stockAfter) || 0}</div></div></div>`;
       }).join('') : '<p class="text-xs text-slate-400">Belum ada pergerakan stok</p>';
     }
@@ -2068,17 +2317,26 @@
     function renderDashboard() {
       const now = new Date();
       const todayKey = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
-      const today = appData.history.filter(h => String(h.dateTime || '').startsWith(todayKey));
-      const sales = today.reduce((sum, h) => sum + toNonNegativeNumber(h.total, 0), 0);
+      const todayAll = appData.history.filter(h => String(h.dateTime || '').startsWith(todayKey));
+      const todayActive = todayAll.filter(h => h.status !== 'void');
+      const todayVoid = todayAll.filter(h => h.status === 'void');
+      const sales = todayActive.reduce((sum, h) => sum + toNonNegativeNumber(h.total, 0), 0);
+      const voidSalesToday = todayVoid.reduce((sum, h) => sum + toNonNegativeNumber(h.total, 0), 0);
       const stockValue = appData.catalog.reduce((sum, item) => sum + toNonNegativeNumber(item.stock,0) * toNonNegativeNumber(item.cost,0), 0);
       const put = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
       put('dashboard-store-name', appData.settings.storeName || 'NotaKu POS');
       put('dashboard-date', now.toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'}));
-      put('dash-sales', `Rp ${formatRp(sales)}`); put('dash-count', String(today.length));
+      put('dash-sales', `Rp ${formatRp(sales)}`);
+      put('dash-void-today', `Void hari ini: Rp ${formatRp(voidSalesToday)}`);
+      put('dash-count', String(todayActive.length));
+      put('dash-void-count', `${todayVoid.length} dibatalkan`);
       put('dash-stock', `Rp ${formatRp(stockValue)}`); put('dash-products', String(appData.catalog.length));
       const recent = document.getElementById('dashboard-recent');
       const latest = appData.history.slice(0,5);
-      recent.innerHTML = latest.length ? latest.map(h => `<div class="py-2.5 flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><p class="font-semibold text-slate-800 truncate">${escapeHTML(h.summary || 'Transaksi')}</p><p class="text-slate-400">${escapeHTML(h.dateTime || '')} · ${h.mode === 'ppob' ? 'PPOB' : 'Toko'}</p></div><strong class="shrink-0">Rp ${formatRp(h.total)}</strong></div>`).join('') : '<p class="text-xs text-slate-400 py-5 text-center">Belum ada transaksi. Mulai dari tombol Transaksi baru.</p>';
+      recent.innerHTML = latest.length ? latest.map(h => {
+        const isVoid = h.status === 'void';
+        return `<div class="py-2.5 flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><p class="font-semibold truncate ${isVoid ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHTML(h.summary || 'Transaksi')}</p><p class="text-slate-400">${escapeHTML(h.dateTime || '')} · ${h.mode === 'ppob' ? 'PPOB' : 'Toko'}${isVoid ? ' · <span class="text-rose-600 font-bold">VOID</span>' : ''}</p></div><strong class="shrink-0 ${isVoid ? 'line-through text-rose-600' : ''}">Rp ${formatRp(h.total)}</strong></div>`;
+      }).join('') : '<p class="text-xs text-slate-400 py-5 text-center">Belum ada transaksi. Mulai dari tombol Transaksi baru.</p>';
       const low = appData.catalog.filter(m => m.type !== 'jasa' && Number(m.stock || 0) <= Number(m.minStock || 0) && Number(m.stock || 0) >= 0);
       const alerts = document.getElementById('dashboard-alerts');
       alerts.innerHTML = low.length ? low.slice(0,6).map(m => `<div class="flex items-center justify-between gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs"><span class="font-medium text-amber-900">${escapeHTML(m.name)}</span><span class="text-amber-700">Stok ${formatRp(m.stock || 0)}</span></div>`).join('') : '<p class="text-xs text-emerald-700 bg-emerald-50 rounded-xl p-3">Belum ada peringatan stok. Tambahkan jumlah stok dan batas minimum pada pengembangan inventori berikutnya.</p>';
@@ -2086,13 +2344,15 @@
 
     // SETTINGS & BACKUP
     function setSettingsSubtab(sub) {
-      ['identitas', 'printer', 'data'].forEach(k => {
-        document.getElementById(`subtab-${k}`).classList.toggle('hidden', k !== sub);
+      ['identitas', 'printer', 'keamanan', 'data'].forEach(k => {
+        const el = document.getElementById(`subtab-${k}`);
+        if (el) el.classList.toggle('hidden', k !== sub);
       });
       document.querySelectorAll('.sub-btn').forEach(b => {
         const active = b.dataset.sub === sub;
-        b.className = `sub-btn flex-1 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${active ? 'bg-blue-600 text-white shadow-2xs' : 'text-slate-600 hover:bg-slate-100'}`;
+        b.className = `sub-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition ${active ? 'bg-blue-600 text-white shadow-2xs' : 'text-slate-600 hover:bg-slate-100'}`;
       });
+      if (sub === 'keamanan') renderSecuritySettingsUI();
     }
 
     function loadSettingsUI() {
@@ -2168,7 +2428,7 @@
         const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `notaku_pos_v0.1.3_backup_${new Date().toISOString().slice(0,10)}.json`;
+        a.download = `notaku_pos_v0.3.3_backup_${new Date().toISOString().slice(0,10)}.json`;
         a.click();
       } catch (err) {
         showToast('Gagal mengekspor data backup');
@@ -2354,6 +2614,596 @@
     function openInstallModal() { document.getElementById('install-modal').classList.remove('hidden'); }
     function closeInstallModal() { document.getElementById('install-modal').classList.add('hidden'); }
 
+
+    // =========================================================================
+    // NOTAKU POS v0.3.3 — VOID, PIN/FINGERPRINT, RESET PIN KASIR, AUDIT & STOK
+    // =========================================================================
+    let pendingVoidTxId = null;
+
+    function ensureSecurityState() {
+      if (!appData.settings.security || typeof appData.settings.security !== 'object') {
+        appData.settings.security = {
+          pinHash: '',
+          pinSalt: '',
+          biometricEnabled: false,
+          biometricCredentialId: '',
+          allowCashierVoid: true,
+          failedAttempts: 0,
+          lockUntil: 0,
+          cashierPins: {}
+        };
+      }
+      const sec = appData.settings.security;
+      if (typeof sec.pinHash !== 'string') sec.pinHash = '';
+      if (typeof sec.pinSalt !== 'string') sec.pinSalt = '';
+      if (typeof sec.biometricEnabled !== 'boolean') sec.biometricEnabled = false;
+      if (typeof sec.biometricCredentialId !== 'string') sec.biometricCredentialId = '';
+      if (typeof sec.allowCashierVoid !== 'boolean') sec.allowCashierVoid = true;
+      sec.failedAttempts = Math.max(0, Math.floor(toNonNegativeNumber(sec.failedAttempts, 0)));
+      sec.lockUntil = Math.max(0, Math.floor(toNonNegativeNumber(sec.lockUntil, 0)));
+      if (!sec.cashierPins || typeof sec.cashierPins !== 'object' || Array.isArray(sec.cashierPins)) {
+        sec.cashierPins = {};
+      }
+      if (!Array.isArray(appData.activityLogs)) {
+        appData.activityLogs = [];
+      }
+      return sec;
+    }
+
+    function getCurrentActorInfo() {
+      const signed = !!authSession;
+      const email = signed ? (authSession.user?.email || 'pengguna') : 'Perangkat Lokal';
+      const name = signed ? (authSession.user?.user_metadata?.full_name || email) : (appData.settings.storeName || 'Operator Toko');
+      const role = signed ? (currentStoreRole === 'owner' ? 'owner' : 'cashier') : 'owner';
+      return { signed, email, name, role };
+    }
+
+    function addActivityLog(action, title, detail = '', reason = '') {
+      ensureSecurityState();
+      const actor = getCurrentActorInfo();
+      const nowStr = new Date().toLocaleString('id-ID');
+      appData.activityLogs.unshift({
+        id: Date.now() + Math.random(),
+        dateTime: nowStr,
+        action: String(action || 'INFO').slice(0, 60),
+        title: String(title || '').slice(0, 160),
+        detail: String(detail || '').slice(0, 300),
+        reason: String(reason || '').slice(0, 250),
+        actorName: actor.name,
+        actorEmail: actor.email,
+        actorRole: actor.role
+      });
+      if (appData.activityLogs.length > 300) appData.activityLogs.pop();
+    }
+
+    function generateSaltHex(len = 16) {
+      const arr = crypto.getRandomValues(new Uint8Array(len));
+      return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function computePinHash(pin, salt) {
+      const msg = new TextEncoder().encode(`${salt}::${pin}`);
+      const digest = await crypto.subtle.digest('SHA-256', msg);
+      return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function getActivePinRecord() {
+      const sec = ensureSecurityState();
+      const actor = getCurrentActorInfo();
+      if (actor.signed && actor.role === 'cashier') {
+        const key = authSession.user?.id || authSession.user?.email || 'default_cashier';
+        const cPin = sec.cashierPins[key];
+        if (cPin && cPin.pinHash) {
+          return { pinHash: cPin.pinHash, pinSalt: cPin.pinSalt || '', scope: 'cashier', key };
+        }
+      }
+      return { pinHash: sec.pinHash, pinSalt: sec.pinSalt || '', scope: 'store', key: 'store' };
+    }
+
+    async function handleAddPin() {
+      const sec = ensureSecurityState();
+      const p1 = (document.getElementById('new-pin-input')?.value || '').trim();
+      const p2 = (document.getElementById('new-pin-confirm')?.value || '').trim();
+      if (!/^\d{4,6}$/.test(p1)) return showToast('PIN harus terdiri dari 4 sampai 6 digit angka');
+      if (p1 !== p2) return showToast('Konfirmasi PIN tidak cocok');
+      const salt = generateSaltHex(16);
+      const hash = await computePinHash(p1, salt);
+      const actor = getCurrentActorInfo();
+      if (actor.signed && actor.role === 'cashier') {
+        const key = authSession.user?.id || authSession.user?.email || 'default_cashier';
+        sec.cashierPins[key] = { pinHash: hash, pinSalt: salt, label: actor.email, updatedAt: new Date().toISOString() };
+      } else {
+        sec.pinSalt = salt;
+        sec.pinHash = hash;
+      }
+      sec.failedAttempts = 0;
+      sec.lockUntil = 0;
+      addActivityLog('PIN_ADDED', 'PIN keamanan ditambahkan', `Diatur oleh ${actor.name} (${actor.role})`);
+      persistData();
+      document.getElementById('new-pin-input').value = '';
+      document.getElementById('new-pin-confirm').value = '';
+      renderSecuritySettingsUI();
+      renderActivityLogs();
+      showToast('PIN berhasil ditambahkan');
+    }
+
+    async function handleChangePin() {
+      const sec = ensureSecurityState();
+      const oldP = (document.getElementById('old-pin-input')?.value || '').trim();
+      const newP = (document.getElementById('change-pin-new')?.value || '').trim();
+      const confP = (document.getElementById('change-pin-confirm')?.value || '').trim();
+      const rec = getActivePinRecord();
+      if (!rec.pinHash) return showToast('Belum ada PIN aktif. Silakan tambah PIN terlebih dahulu');
+      if (!/^\d{4,6}$/.test(newP)) return showToast('PIN baru harus terdiri dari 4 sampai 6 digit angka');
+      if (newP !== confP) return showToast('Konfirmasi PIN baru tidak cocok');
+      const oldHash = await computePinHash(oldP, rec.pinSalt);
+      if (oldHash !== rec.pinHash) return showToast('PIN lama tidak sesuai');
+      const newHash = await computePinHash(newP, rec.pinSalt);
+      if (newHash === rec.pinHash) return showToast('PIN baru tidak boleh sama dengan PIN lama');
+
+      const nextSalt = generateSaltHex(16);
+      const nextHash = await computePinHash(newP, nextSalt);
+      const actor = getCurrentActorInfo();
+      if (rec.scope === 'cashier') {
+        sec.cashierPins[rec.key] = { pinHash: nextHash, pinSalt: nextSalt, label: actor.email, updatedAt: new Date().toISOString() };
+      } else {
+        sec.pinSalt = nextSalt;
+        sec.pinHash = nextHash;
+      }
+      sec.failedAttempts = 0;
+      sec.lockUntil = 0;
+      addActivityLog('PIN_CHANGED', 'PIN keamanan diubah', `Diubah oleh ${actor.name} (${actor.role})`);
+      persistData();
+      document.getElementById('old-pin-input').value = '';
+      document.getElementById('change-pin-new').value = '';
+      document.getElementById('change-pin-confirm').value = '';
+      renderSecuritySettingsUI();
+      renderActivityLogs();
+      showToast('PIN berhasil diubah');
+    }
+
+    function handleClearOwnPin() {
+      const sec = ensureSecurityState();
+      const actor = getCurrentActorInfo();
+      if (actor.signed && actor.role === 'cashier') {
+        const key = authSession.user?.id || authSession.user?.email || 'default_cashier';
+        delete sec.cashierPins[key];
+      } else {
+        sec.pinHash = '';
+        sec.pinSalt = '';
+      }
+      addActivityLog('PIN_CLEARED', 'PIN keamanan dihapus', `Dihapus oleh ${actor.name} (${actor.role})`);
+      persistData();
+      renderSecuritySettingsUI();
+      renderActivityLogs();
+      showToast('PIN dihapus');
+    }
+
+    function handleToggleCashierVoid() {
+      const sec = ensureSecurityState();
+      const actor = getCurrentActorInfo();
+      if (actor.signed && actor.role !== 'owner') {
+        showToast('Hanya pemilik toko yang dapat mengubah izin void kasir');
+        renderSecuritySettingsUI();
+        return;
+      }
+      const allowed = !!document.getElementById('set-allow-cashier-void')?.checked;
+      sec.allowCashierVoid = allowed;
+      addActivityLog(
+        'CASHIER_VOID_PERMISSION_CHANGED',
+        allowed ? 'Izin Void untuk kasir diaktifkan' : 'Izin Void untuk kasir dinonaktifkan',
+        `Diperbarui oleh ${actor.name}`
+      );
+      persistData();
+      renderSecuritySettingsUI();
+      renderActivityLogs();
+      showToast(allowed ? 'Kasir diizinkan melakukan Void' : 'Izin Void kasir dimatikan');
+    }
+
+    function onResetCashierSelectChange() {
+      renderSecuritySettingsUI();
+    }
+
+    async function handleOwnerResetCashierPin() {
+      const sec = ensureSecurityState();
+      const actor = getCurrentActorInfo();
+      if (actor.signed && actor.role !== 'owner') {
+        return showToast('Hanya pemilik toko yang dapat mereset PIN kasir');
+      }
+      const selectEl = document.getElementById('reset-cashier-select');
+      const targetKey = selectEl?.value || 'default_cashier';
+      const targetLabel = selectEl?.selectedOptions?.[0]?.textContent || targetKey;
+      const tempPin = (document.getElementById('reset-cashier-pin-input')?.value || '').trim();
+
+      if (tempPin && !/^\d{4,6}$/.test(tempPin)) {
+        return showToast('PIN reset sementara harus 4–6 digit angka (atau kosongkan)');
+      }
+
+      if (tempPin) {
+        const salt = generateSaltHex(16);
+        const hash = await computePinHash(tempPin, salt);
+        sec.cashierPins[targetKey] = {
+          pinHash: hash,
+          pinSalt: salt,
+          label: targetLabel,
+          mustChange: true,
+          resetAt: new Date().toISOString()
+        };
+        addActivityLog('CASHIER_PIN_RESET', `PIN kasir direset (PIN sementara diatur)`, `Target: ${targetLabel} · Oleh: ${actor.name}`);
+      } else {
+        delete sec.cashierPins[targetKey];
+        addActivityLog('CASHIER_PIN_RESET', `PIN kasir direset (dikosongkan)`, `Target: ${targetLabel} · Oleh: ${actor.name}`);
+      }
+
+      document.getElementById('reset-cashier-pin-input').value = '';
+      persistData();
+      renderSecuritySettingsUI();
+      renderActivityLogs();
+      showToast(`PIN kasir (${targetLabel}) berhasil direset`);
+    }
+
+    async function handleEnrollFingerprint() {
+      const sec = ensureSecurityState();
+      if (!window.PublicKeyCredential || !navigator.credentials) {
+        return showToast('Perangkat atau browser ini tidak mendukung WebAuthn / Fingerprint');
+      }
+      try {
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        const userId = crypto.getRandomValues(new Uint8Array(16));
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: { name: appData.settings.storeName || 'NotaKu POS' },
+            user: { id: userId, name: 'operator@notaku.local', displayName: 'Operator NotaKu POS' },
+            pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+            timeout: 60000
+          }
+        });
+        if (!cred) return showToast('Pendaftaran fingerprint dibatalkan');
+        const credIdB64 = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+        sec.biometricCredentialId = credIdB64;
+        sec.biometricEnabled = true;
+        addActivityLog('BIOMETRIC_ENROLLED', 'Fingerprint perangkat didaftarkan untuk Void', `Perangkat: ${navigator.platform || 'Web'}`);
+        persistData();
+        renderSecuritySettingsUI();
+        renderActivityLogs();
+        showToast('Fingerprint berhasil didaftarkan');
+      } catch (err) {
+        showToast('Gagal mendaftarkan fingerprint: ' + (err.message || 'Pastikan HTTPS & biometrik aktif'));
+      }
+    }
+
+    function handleDisableFingerprint() {
+      const sec = ensureSecurityState();
+      sec.biometricEnabled = false;
+      sec.biometricCredentialId = '';
+      addActivityLog('BIOMETRIC_DISABLED', 'Fingerprint perangkat dinonaktifkan', '');
+      persistData();
+      renderSecuritySettingsUI();
+      renderActivityLogs();
+      showToast('Fingerprint dinonaktifkan');
+    }
+
+    async function verifyPinForVoid(inputPin) {
+      const sec = ensureSecurityState();
+      const now = Date.now();
+      if (sec.lockUntil && now < sec.lockUntil) {
+        const secLeft = Math.ceil((sec.lockUntil - now) / 1000);
+        throw new Error(`Terlalu banyak salah PIN. Coba lagi dalam ${secLeft} detik.`);
+      }
+      const rec = getActivePinRecord();
+      if (!rec.pinHash) {
+        // Jika belum ada PIN sama sekali, arahkan ke Pengaturan > Keamanan & PIN
+        throw new Error('PIN belum diatur. Silakan Tambah PIN di Pengaturan > Keamanan & PIN terlebih dahulu.');
+      }
+      const attemptHash = await computePinHash(inputPin, rec.pinSalt);
+      if (attemptHash === rec.pinHash) {
+        sec.failedAttempts = 0;
+        sec.lockUntil = 0;
+        persistData();
+        return true;
+      }
+      sec.failedAttempts = (sec.failedAttempts || 0) + 1;
+      if (sec.failedAttempts >= 3) {
+        sec.lockUntil = Date.now() + 30000;
+        sec.failedAttempts = 0;
+      }
+      persistData();
+      throw new Error('PIN salah. Silakan periksa kembali.');
+    }
+
+    async function verifyFingerprintForVoid() {
+      const sec = ensureSecurityState();
+      if (!sec.biometricEnabled || !sec.biometricCredentialId || !window.PublicKeyCredential || !navigator.credentials) {
+        throw new Error('Fingerprint belum diaktifkan atau tidak didukung perangkat ini.');
+      }
+      const rawId = Uint8Array.from(atob(sec.biometricCredentialId), c => c.charCodeAt(0));
+      const challenge = crypto.getRandomValues(new Uint8Array(32));
+      const assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge,
+          allowCredentials: [{ id: rawId, type: 'public-key' }],
+          userVerification: 'required',
+          timeout: 60000
+        }
+      });
+      if (!assertion) throw new Error('Verifikasi fingerprint tidak berhasil.');
+      return true;
+    }
+
+    function canCurrentUserVoid() {
+      const sec = ensureSecurityState();
+      const actor = getCurrentActorInfo();
+      if (!actor.signed || actor.role === 'owner') return true;
+      return !!sec.allowCashierVoid;
+    }
+
+    function openVoidModal(txId) {
+      const tx = appData.history.find(h => Number(h.id) === Number(txId));
+      if (!tx) return showToast('Transaksi tidak ditemukan');
+      if (tx.status === 'void') return showToast('Transaksi ini sudah berstatus VOID');
+      if (!canCurrentUserVoid()) {
+        return showToast('Akses ditolak: Kasir tidak diberi izin melakukan Void oleh pemilik');
+      }
+
+      pendingVoidTxId = tx.id;
+      const modal = document.getElementById('void-tx-modal');
+      const sumEl = document.getElementById('void-tx-summary');
+      const errEl = document.getElementById('void-modal-error');
+      const pinEl = document.getElementById('void-pin-input');
+      const fpBtn = document.getElementById('btn-void-fingerprint');
+      const hintEl = document.getElementById('void-auth-hint');
+      const sec = ensureSecurityState();
+      const rec = getActivePinRecord();
+
+      if (sumEl) {
+        sumEl.innerHTML = `
+          <div class="font-bold text-slate-900">${escapeHTML(tx.summary || 'Transaksi')}</div>
+          <div class="text-slate-500">${escapeHTML(tx.dateTime || '')} · Mode: ${escapeHTML((tx.mode || 'toko').toUpperCase())}</div>
+          <div class="font-extrabold text-rose-700 pt-0.5">Nilai Transaksi: Rp ${formatRp(tx.total)}</div>
+        `;
+      }
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      if (pinEl) pinEl.value = '';
+      document.getElementById('void-reason-preset').value = 'Salah input barang / nominal';
+      document.getElementById('void-reason-note').value = '';
+
+      if (fpBtn) {
+        const fpReady = !!(sec.biometricEnabled && sec.biometricCredentialId && window.PublicKeyCredential);
+        fpBtn.disabled = !fpReady;
+        fpBtn.classList.toggle('opacity-50', !fpReady);
+        fpBtn.classList.toggle('cursor-not-allowed', !fpReady);
+      }
+      if (hintEl) {
+        hintEl.textContent = rec.pinHash ? 'PIN aktif' : 'Belum ada PIN (atur di Pengaturan)';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeVoidModal() {
+      pendingVoidTxId = null;
+      const modal = document.getElementById('void-tx-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function onVoidReasonPresetChange() {
+      const preset = document.getElementById('void-reason-preset')?.value || '';
+      const noteEl = document.getElementById('void-reason-note');
+      if (noteEl && preset !== 'Lainnya' && !noteEl.value.trim()) {
+        noteEl.placeholder = `Catatan tambahan untuk "${preset}" (opsional)...`;
+      } else if (noteEl && preset === 'Lainnya') {
+        noteEl.placeholder = 'Tuliskan alasan pembatalan transaksi...';
+      }
+    }
+
+    function getVoidReasonText() {
+      const preset = (document.getElementById('void-reason-preset')?.value || '').trim();
+      const note = (document.getElementById('void-reason-note')?.value || '').trim();
+      if (preset === 'Lainnya') return note;
+      return note ? `${preset} — ${note}` : preset;
+    }
+
+    function executeVoidTransaction(txId, reason, authMethod) {
+      const tx = appData.history.find(h => Number(h.id) === Number(txId));
+      if (!tx) return showToast('Transaksi tidak ditemukan');
+      if (tx.status === 'void') return showToast('Transaksi sudah dibatalkan sebelumnya');
+
+      const actor = getCurrentActorInfo();
+      const nowStr = new Date().toLocaleString('id-ID');
+
+      tx.status = 'void';
+      tx.voidReason = reason;
+      tx.voidedAt = nowStr;
+      tx.voidedBy = `${actor.name} (${actor.role})`;
+      tx.voidAuthMethod = authMethod;
+
+      if (tx.snapshot && typeof tx.snapshot === 'object') {
+        tx.snapshot.isVoid = true;
+        tx.snapshot.voidReason = reason;
+        tx.snapshot.voidedAt = nowStr;
+        tx.snapshot.voidedBy = tx.voidedBy;
+      }
+
+      // Kembalikan stok jika transaksi toko memiliki item produk katalog
+      let restoredSummary = [];
+      if (tx.mode === 'toko' && tx.snapshot && Array.isArray(tx.snapshot.items)) {
+        tx.snapshot.items.forEach(item => {
+          const qty = toPositiveInt(item.qty, 1);
+          const prod = appData.catalog.find(m =>
+            (item.catalogId && Number(m.id) === Number(item.catalogId)) ||
+            String(m.name).trim().toLowerCase() === String(item.name || '').trim().toLowerCase()
+          );
+          if (prod && prod.type !== 'jasa') {
+            const prevStock = Math.round(toNonNegativeNumber(prod.stock, 0));
+            const nextStock = prevStock + qty;
+            prod.stock = nextStock;
+            appData.stockMovements.unshift({
+              id: Date.now() + Math.random(),
+              dateTime: nowStr,
+              productId: prod.id,
+              productName: prod.name,
+              type: 'void',
+              qty: qty,
+              stockAfter: nextStock,
+              note: `Void transaksi #${tx.id}: ${reason}`
+            });
+            restoredSummary.push(`${prod.name} +${qty}`);
+          }
+        });
+      }
+
+      addActivityLog(
+        'VOID_TRANSACTION',
+        `Transaksi di-VOID: Rp ${formatRp(tx.total)}`,
+        `${tx.summary}${restoredSummary.length ? ' · Stok kembali: ' + restoredSummary.join(', ') : ''} · Verifikasi: ${authMethod}`,
+        reason
+      );
+
+      persistData();
+      closeVoidModal();
+
+      if (loadedHistoryEntry && Number(loadedHistoryEntry.id) === Number(tx.id)) {
+        loadedHistoryEntry = tx;
+        if (tx.snapshot) renderReceiptFromSnapshot(tx.snapshot);
+      }
+
+      renderHistory();
+      renderDashboard();
+      renderCatalog();
+      renderQuickMenu();
+      renderStockManagement();
+      renderActivityLogs();
+      showToast('Transaksi berhasil dibatalkan (VOID) & stok/laporan disesuaikan');
+    }
+
+    async function confirmVoidWithPin() {
+      const errEl = document.getElementById('void-modal-error');
+      const pin = (document.getElementById('void-pin-input')?.value || '').trim();
+      const reason = getVoidReasonText();
+      if (!reason) {
+        if (errEl) { errEl.textContent = 'Alasan pembatalan wajib diisi.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      if (!pin) {
+        if (errEl) { errEl.textContent = 'Masukkan PIN terlebih dahulu.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      try {
+        await verifyPinForVoid(pin);
+        executeVoidTransaction(pendingVoidTxId, reason, 'PIN');
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = err.message || 'Verifikasi PIN gagal.';
+          errEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    async function confirmVoidWithFingerprint() {
+      const errEl = document.getElementById('void-modal-error');
+      const reason = getVoidReasonText();
+      if (!reason) {
+        if (errEl) { errEl.textContent = 'Alasan pembatalan wajib diisi sebelum verifikasi fingerprint.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      try {
+        await verifyFingerprintForVoid();
+        executeVoidTransaction(pendingVoidTxId, reason, 'Fingerprint');
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = err.message || 'Verifikasi fingerprint gagal.';
+          errEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    function renderSecuritySettingsUI() {
+      const sec = ensureSecurityState();
+      const rec = getActivePinRecord();
+      const badge = document.getElementById('pin-status-badge');
+      const addBox = document.getElementById('sec-add-pin-box');
+      const chgBox = document.getElementById('sec-change-pin-box');
+      const bioText = document.getElementById('biometric-status-text');
+      const allowVoidChk = document.getElementById('set-allow-cashier-void');
+      const ownerBox = document.getElementById('owner-void-management');
+      const selectEl = document.getElementById('reset-cashier-select');
+      const statusListEl = document.getElementById('cashier-pin-status-list');
+      const actor = getCurrentActorInfo();
+
+      const hasPin = !!rec.pinHash;
+      if (badge) {
+        badge.textContent = hasPin ? 'PIN Aktif' : 'PIN Belum Diatur';
+        badge.className = `text-[11px] font-bold px-2.5 py-1 rounded-full ${hasPin ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
+      }
+      if (addBox) addBox.classList.toggle('hidden', hasPin);
+      if (chgBox) chgBox.classList.toggle('hidden', !hasPin);
+
+      if (bioText) {
+        bioText.textContent = (sec.biometricEnabled && sec.biometricCredentialId)
+          ? 'Fingerprint aktif dan terdaftar di perangkat ini.'
+          : 'Belum terdaftar pada perangkat ini (memerlukan HTTPS & biometrik perangkat).';
+      }
+      if (allowVoidChk) {
+        allowVoidChk.checked = !!sec.allowCashierVoid;
+        allowVoidChk.disabled = actor.signed && actor.role !== 'owner';
+      }
+      if (ownerBox) {
+        ownerBox.classList.toggle('opacity-75', actor.signed && actor.role !== 'owner');
+      }
+
+      if (selectEl) {
+        const prevVal = selectEl.value || 'default_cashier';
+        const options = [{ value: 'default_cashier', label: 'Kasir Umum / Perangkat Kasir' }];
+        Object.entries(sec.cashierPins || {}).forEach(([k, v]) => {
+          if (k !== 'default_cashier' && !options.some(o => o.value === k)) {
+            options.push({ value: k, label: v?.label || k });
+          }
+        });
+        selectEl.innerHTML = options.map(o => `<option value="${escapeHTML(o.value)}">${escapeHTML(o.label)}</option>`).join('');
+        if (options.some(o => o.value === prevVal)) selectEl.value = prevVal;
+      }
+
+      if (statusListEl) {
+        const entries = Object.entries(sec.cashierPins || {});
+        if (!entries.length) {
+          statusListEl.innerHTML = '<div>Status PIN kasir: Belum ada PIN kasir khusus yang terdaftar (menggunakan PIN toko jika diatur).</div>';
+        } else {
+          statusListEl.innerHTML = entries.map(([k, v]) =>
+            `<div>• <strong>${escapeHTML(v?.label || k)}</strong>: PIN terdaftar ${v?.mustChange ? '<span class="text-amber-700 font-semibold">(PIN reset sementara)</span>' : '<span class="text-emerald-700 font-semibold">(Aktif)</span>'}</div>`
+          ).join('');
+        }
+      }
+    }
+
+    function renderActivityLogs() {
+      const list = document.getElementById('activity-log-list');
+      const countEl = document.getElementById('activity-log-count');
+      const logs = Array.isArray(appData.activityLogs) ? appData.activityLogs : [];
+      if (countEl) countEl.textContent = `${logs.length} log`;
+      if (!list) return;
+      if (!logs.length) {
+        list.innerHTML = '<p class="text-xs text-slate-400 py-5 text-center">Belum ada riwayat aktivitas tercatat</p>';
+        return;
+      }
+      list.innerHTML = logs.slice(0, 100).map(l => `
+        <div class="py-2.5 text-xs space-y-0.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-800">${escapeHTML(l.title)}</span>
+            <span class="text-[10px] text-slate-400 shrink-0">${escapeHTML(l.dateTime)}</span>
+          </div>
+          ${l.detail ? `<div class="text-slate-600">${escapeHTML(l.detail)}</div>` : ''}
+          ${l.reason ? `<div class="text-rose-700 font-medium">Alasan: ${escapeHTML(l.reason)}</div>` : ''}
+          <div class="text-[10px] text-slate-400">Oleh: ${escapeHTML(l.actorName)} (${escapeHTML(l.actorRole)})</div>
+        </div>
+      `).join('');
+    }
+
     // INIT
     async function initializeNotaKu() {
       await hydrateIndexedDB();
@@ -2364,7 +3214,10 @@
       document.getElementById('auth-setup-warning').classList.toggle('hidden', cloudConfigured);
       document.getElementById('auth-local-continue').classList.toggle('hidden', cloudConfigured);
       updateAccountUI();
-      if (cloudConfigured) { openAuthGate(); try { const {data:{session}}=await supabaseClient.auth.getSession(); if(session) await activateCloudAccount(); else authMessage('Masuk atau daftar untuk mengakses data toko bersama.'); supabaseClient.auth.onAuthStateChange((_event,session)=>{authSession=session; if(session&&!currentStoreId) setTimeout(()=>activateCloudAccount().catch(e=>authMessage(e.message,true)),0);}); } catch(e) { authMessage(e.message||'Koneksi akun gagal.',true); } }
+      ensureSecurityState();
+      renderSecuritySettingsUI();
+      renderActivityLogs();
+      if (cloudConfigured) { openAuthGate(); try { const {data:{session}}=await supabaseClient.auth.getSession(); if(session) { await activateCloudAccount(); renderSecuritySettingsUI(); } else authMessage('Masuk atau daftar untuk mengakses data toko bersama.'); supabaseClient.auth.onAuthStateChange((_event,session)=>{authSession=session; if(session&&!currentStoreId) setTimeout(()=>activateCloudAccount().then(()=>renderSecuritySettingsUI()).catch(e=>authMessage(e.message,true)),0);}); } catch(e) { authMessage(e.message||'Koneksi akun gagal.',true); } }
     }
     initializeNotaKu();
   </script>

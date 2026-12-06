@@ -1,8 +1,8 @@
 {
-  "name": "NotaKu POS v0.3.1",
+  "name": "NotaKu POS v0.3.3",
   "short_name": "NotaKu POS",
-  "version": "0.3.1",
-  "description": "POS offline-first dengan akun toko bersama dan sinkronisasi cloud.",
+  "version": "0.3.3",
+  "description": "POS offline-first v0.3.3 dengan fitur Void transaksi, keamanan PIN/Fingerprint, riwayat aktivitas, penyesuaian stok & laporan, serta ekspor JPG.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f1f5f9",
