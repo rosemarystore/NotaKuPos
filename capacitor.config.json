@@ -3,5 +3,5 @@
   "appName": "NotaKu POS",
   "webDir": ".",
   "bundledWebRuntime": false,
-  "version": "0.4.1"
+  "version": "0.4.2"
 }

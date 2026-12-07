@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NotaKu POS" />
-  <title>NotaKu POS v0.4.1 — POS Universal Offline</title>
+  <title>NotaKu POS v0.4.2 — POS Universal Offline</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -81,7 +81,7 @@
       <div class="flex items-center gap-3 mb-5">
         <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl font-black">N</div>
         <div>
-          <h1 class="text-xl font-extrabold text-slate-900">NotaKu POS <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-700">v0.4.1</span></h1>
+          <h1 class="text-xl font-extrabold text-slate-900">NotaKu POS <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-700">v0.4.2</span></h1>
           <p class="text-xs text-slate-500">Silakan login sebagai Owner atau Karyawan untuk melanjutkan</p>
         </div>
       </div>
@@ -151,7 +151,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-slate-900 text-base leading-tight">NotaKu POS</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.4.1</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.4.2</span>
           </div>
           <p class="text-[11px] text-slate-500 hidden sm:block">Universal Business POS · Offline-first</p>
         </div>
@@ -998,7 +998,7 @@
   <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 border border-slate-200">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.4.1</h3>
+        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.4.2</h3>
         <button onclick="closeInstallModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
       </div>
       <div class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
@@ -2589,7 +2589,7 @@
 
     // SETTINGS & BACKUP
     function setSettingsSubtab(sub) {
-      ['identitas', 'printer', 'keamanan', 'data'].forEach(k => {
+      ['identitas', 'printer', 'karyawan', 'keamanan', 'data'].forEach(k => {
         const el = document.getElementById(`subtab-${k}`);
         if (el) el.classList.toggle('hidden', k !== sub);
       });
@@ -3462,7 +3462,7 @@
     // =========================================================================
     // NOTAKU POS v0.4.0 — LOGIN OWNER & KARYAWAN, RBAC, AKUN UJI COBA, VERIFIKASI KEAMANAN
     // =========================================================================
-    const SESSION_STORAGE_KEY = 'notaku_pos_active_user_v041';
+    const SESSION_STORAGE_KEY = 'notaku_pos_active_user_v042';
     let loginRoleType = 'owner'; // 'owner' | 'employee'
     let activeLocalUser = null; // { id, role: 'owner'|'employee', username, name, position, fullAccess, permissions: [] }
     let pendingSecurityAction = null; // 'clear_pin' | 'disable_fingerprint'
