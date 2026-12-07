@@ -751,24 +751,26 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label class="block font-semibold text-slate-600 mb-1">Nama Lengkap Karyawan</label>
-                    <input type="text" id="emp-new-name" placeholder="Nama karyawan" class="w-full rounded-xl px-3 py-2 bg-white" />
+                    <input type="text" id="emp-new-name" placeholder="Masukkan nama lengkap karyawan" class="w-full rounded-xl px-3 py-2 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Jabatan Karyawan</label>
+                    <input type="text" id="emp-new-position" list="emp-position-suggestions" oninput="onEmpPositionInput()" placeholder="Ketik jabatan (misal: Kasir, Kepala Toko, Admin)" class="w-full rounded-xl px-3 py-2 bg-white font-semibold" />
+                    <datalist id="emp-position-suggestions">
+                      <option value="Kasir"></option>
+                      <option value="Kepala Toko"></option>
+                      <option value="Supervisor"></option>
+                      <option value="Admin Gudang"></option>
+                      <option value="Operator PPOB"></option>
+                    </datalist>
                   </div>
                   <div>
                     <label class="block font-semibold text-slate-600 mb-1">Username (Email / No. HP)</label>
-                    <input type="text" id="emp-new-username" placeholder="Contoh: 081234567890 atau kasir1" class="w-full rounded-xl px-3 py-2 bg-white" />
+                    <input type="text" id="emp-new-username" placeholder="Masukkan email atau nomor HP" class="w-full rounded-xl px-3 py-2 bg-white" />
                   </div>
                   <div>
                     <label class="block font-semibold text-slate-600 mb-1">Password Awal Karyawan</label>
-                    <input type="password" id="emp-new-password" placeholder="Min. 6 karakter" class="w-full rounded-xl px-3 py-2 bg-white" />
-                  </div>
-                  <div>
-                    <label class="block font-semibold text-slate-600 mb-1">Jabatan & Tingkat Akses</label>
-                    <select id="emp-new-position" onchange="onEmpPositionPresetChange()" class="w-full rounded-xl px-3 py-2 bg-white font-semibold">
-                      <option value="Kasir">Kasir (Default: Kasir, Stok, Laporan)</option>
-                      <option value="Kepala Toko / Supervisor">Kepala Toko / Supervisor (Akses Penuh)</option>
-                      <option value="Admin Gudang & Laporan">Admin Gudang & Laporan (Stok & Laporan)</option>
-                      <option value="Kustom">Jabatan Kustom (Pilih Izin Manual)</option>
-                    </select>
+                    <input type="password" id="emp-new-password" placeholder="Minimal 6 karakter" class="w-full rounded-xl px-3 py-2 bg-white" />
                   </div>
                 </div>
 
@@ -3809,28 +3811,26 @@
     };
 
     // EMPLOYEE ACCOUNT CREATION & MANAGEMENT BY OWNER
-    function onEmpPositionPresetChange() {
-      const pos = document.getElementById('emp-new-position')?.value || 'Kasir';
+    function onEmpPositionInput() {
+      const pos = (document.getElementById('emp-new-position')?.value || '').trim().toLowerCase();
       const fullChk = document.getElementById('emp-full-access');
       const permChks = document.querySelectorAll('.emp-perm-chk');
-      if (pos === 'Kepala Toko / Supervisor') {
+      if (!pos) return;
+      if (pos === 'kepala toko' || pos === 'supervisor') {
         if (fullChk) fullChk.checked = true;
         permChks.forEach(c => { c.checked = true; c.disabled = true; });
-      } else if (pos === 'Admin Gudang & Laporan') {
+      } else if (pos === 'admin gudang') {
         if (fullChk) fullChk.checked = false;
         permChks.forEach(c => {
           c.disabled = false;
           c.checked = ['menu', 'riwayat'].includes(c.value);
         });
-      } else if (pos === 'Kasir') {
+      } else if (pos === 'kasir' || pos === 'operator ppob') {
         if (fullChk) fullChk.checked = false;
         permChks.forEach(c => {
           c.disabled = false;
           c.checked = ['kasir', 'menu', 'riwayat'].includes(c.value);
         });
-      } else {
-        if (fullChk) fullChk.checked = false;
-        permChks.forEach(c => { c.disabled = false; });
       }
     }
 
@@ -3847,12 +3847,14 @@
         return showToast('Hanya Owner yang dapat membuat akun karyawan');
       }
       const name = (document.getElementById('emp-new-name')?.value || '').trim();
+      const position = (document.getElementById('emp-new-position')?.value || '').trim();
       const username = (document.getElementById('emp-new-username')?.value || '').trim();
       const password = document.getElementById('emp-new-password')?.value || '';
-      const position = document.getElementById('emp-new-position')?.value || 'Kasir';
       const fullAccess = !!document.getElementById('emp-full-access')?.checked;
 
-      if (!name || !username) return showToast('Nama dan username karyawan wajib diisi');
+      if (!name) return showToast('Nama lengkap karyawan wajib diisi');
+      if (!position) return showToast('Jabatan karyawan wajib diisi');
+      if (!username) return showToast('Username (Email / No. HP) wajib diisi');
       if (password.length < 6) return showToast('Password karyawan minimal 6 karakter');
 
       const normUser = normalizeIdentifier(username);
@@ -3891,12 +3893,32 @@
       persistData();
 
       document.getElementById('emp-new-name').value = '';
+      document.getElementById('emp-new-position').value = '';
       document.getElementById('emp-new-username').value = '';
       document.getElementById('emp-new-password').value = '';
+      document.getElementById('emp-full-access').checked = false;
+      toggleEmpFullAccessCheckbox();
       renderEmployeeAccountsList();
       renderSecuritySettingsUI();
       renderActivityLogs();
-      showToast(`Akun karyawan ${name} berhasil dibuat`);
+      showToast(`Akun ${name} (${position}) berhasil dibuat`);
+    }
+
+    function editEmployeePositionById(empId) {
+      if (!isOwnerUser()) return;
+      const emp = (appData.employeeAccounts || []).find(e => e.id === empId);
+      if (!emp) return;
+      const nextPos = prompt(`Masukkan jabatan baru untuk ${emp.name}:`, emp.position || 'Kasir');
+      if (nextPos === null) return;
+      const cleanPos = nextPos.trim();
+      if (!cleanPos) return showToast('Jabatan tidak boleh kosong');
+      const prevPos = emp.position || 'Kasir';
+      emp.position = cleanPos.slice(0, 80);
+      addActivityLog('EMPLOYEE_POSITION_UPDATED', `Jabatan karyawan diubah: ${emp.name}`, `Dari "${prevPos}" menjadi "${emp.position}"`);
+      persistData();
+      renderEmployeeAccountsList();
+      renderActivityLogs();
+      showToast(`Jabatan ${emp.name} diperbarui menjadi ${emp.position}`);
     }
 
     function toggleEmployeeFullAccessById(empId) {
@@ -3946,7 +3968,10 @@
             <div class="text-slate-500 mt-0.5">Username: <span class="font-mono font-semibold">${escapeHTML(e.username)}</span></div>
             <div class="text-[11px] text-blue-700 mt-0.5">Akses: ${e.fullAccess ? 'Akses Penuh Semua Menu' : escapeHTML((e.permissions || []).join(', '))}</div>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="editEmployeePositionById('${escapeHTML(e.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
+              Ubah Jabatan
+            </button>
             <button type="button" onclick="toggleEmployeeFullAccessById('${escapeHTML(e.id)}')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold">
               ${e.fullAccess ? 'Batasi ke Kasir/Stok/Laporan' : 'Beri Akses Penuh'}
             </button>
