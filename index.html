@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NotaKu POS" />
-  <title>NotaKu POS v0.3.3 — POS Universal Offline</title>
+  <title>NotaKu POS v0.4.0 — POS Universal Offline</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -75,22 +75,71 @@
 </head>
 <body class="min-h-screen flex flex-col pb-16 md:pb-0">
 
-  <!-- AUTHENTICATION GATE -->
-  <div id="auth-gate" class="hidden fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 my-auto">
-      <div class="flex items-center gap-3 mb-6"><div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl font-black">N</div><div><h1 class="text-xl font-extrabold text-slate-900">NotaKu POS</h1><p class="text-xs text-slate-500">Satu toko · Banyak pengguna · Multi-perangkat</p></div></div>
-      <div id="auth-setup-warning" class="hidden rounded-xl bg-amber-50 border border-amber-200 text-amber-800 p-3 text-xs mb-4">Backend belum dikonfigurasi. Isi <b>supabase-config.js</b> dan jalankan SQL pada <b>supabase-schema.sql</b>. Aplikasi tetap dapat digunakan dalam mode lokal tanpa akun bersama.</div>
-      <div class="flex gap-2 bg-slate-100 p-1 rounded-xl mb-5"><button id="auth-tab-login" onclick="setAuthMode('login')" class="flex-1 py-2 rounded-lg text-sm font-bold bg-white shadow-sm">Masuk</button><button id="auth-tab-register" onclick="setAuthMode('register')" class="flex-1 py-2 rounded-lg text-sm font-semibold text-slate-500">Daftar</button></div>
-      <form id="auth-form" onsubmit="submitAuth(event)" class="space-y-3">
-        <div id="auth-name-wrap" class="hidden"><label class="block text-xs font-semibold text-slate-600 mb-1">Nama lengkap</label><input id="auth-name" type="text" autocomplete="name" placeholder="Masukkan nama lengkap" class="w-full rounded-xl px-3 py-3" /></div>
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Email</label><input id="auth-email" type="email" required autocomplete="email" placeholder="Masukkan alamat email" class="w-full rounded-xl px-3 py-3" /></div>
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Password</label><input id="auth-password" type="password" required minlength="8" autocomplete="current-password" placeholder="Masukkan password (min. 8 karakter)" class="w-full rounded-xl px-3 py-3" /></div>
-        <div id="auth-store-wrap" class="hidden"><label class="block text-xs font-semibold text-slate-600 mb-1">Nama toko (untuk pemilik baru)</label><input id="auth-store" type="text" placeholder="Masukkan nama toko" class="w-full rounded-xl px-3 py-3" /></div>
-        <button id="auth-submit" type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">Masuk</button>
+  <!-- AUTHENTICATION GATE (WAJIB LOGIN SEBELUM MASUK HALAMAN UTAMA) -->
+  <div id="auth-gate" class="fixed inset-0 z-[100] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 my-auto border border-slate-200">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl font-black">N</div>
+        <div>
+          <h1 class="text-xl font-extrabold text-slate-900">NotaKu POS <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-700">v0.4.0</span></h1>
+          <p class="text-xs text-slate-500">Silakan login sebagai Owner atau Karyawan untuk melanjutkan</p>
+        </div>
+      </div>
+
+      <!-- TIPE LOGIN: OWNER vs KARYAWAN -->
+      <div class="mb-4">
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Tipe Login</label>
+        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="login-role-owner" onclick="setLoginRoleType('owner')" class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition">
+            👑 Login Owner
+          </button>
+          <button type="button" id="login-role-employee" onclick="setLoginRoleType('employee')" class="py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+            🧑‍💼 Login Karyawan
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-TAB MASUK / DAFTAR (DAFTAR HANYA UNTUK OWNER) -->
+      <div id="owner-auth-mode-tabs" class="flex gap-2 bg-slate-100 p-1 rounded-xl mb-4">
+        <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="flex-1 py-2 rounded-lg text-sm font-bold bg-white shadow-sm">Masuk Owner</button>
+        <button type="button" id="auth-tab-register" onclick="setAuthMode('register')" class="flex-1 py-2 rounded-lg text-sm font-semibold text-slate-500">Daftar Owner Baru</button>
+      </div>
+
+      <div id="employee-login-notice" class="hidden rounded-xl bg-amber-50 border border-amber-200 text-amber-900 p-3 text-xs mb-4 leading-relaxed">
+        <strong>Login Karyawan:</strong> Akun & password karyawan hanya dibuatkan oleh <strong>Owner</strong>. Setelah masuk, karyawan dapat mengubah password sendiri di menu <strong>Pengaturan</strong>.
+      </div>
+
+      <form id="auth-form" onsubmit="submitUnifiedAuth(event)" class="space-y-3">
+        <div id="auth-name-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap Owner</label>
+          <input id="auth-name" type="text" autocomplete="name" placeholder="Masukkan nama lengkap" class="w-full rounded-xl px-3 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label id="auth-identifier-label" class="block text-xs font-semibold text-slate-600 mb-1">Email atau Nomor HP</label>
+          <input id="auth-email" type="text" required autocomplete="username" placeholder="Masukkan email atau nomor HP (contoh: 081918431144)" class="w-full rounded-xl px-3 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <input id="auth-password" type="password" required minlength="6" autocomplete="current-password" placeholder="Masukkan password" class="w-full rounded-xl px-3 py-2.5 text-sm" />
+        </div>
+        <div id="auth-store-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Toko / Usaha</label>
+          <input id="auth-store" type="text" placeholder="Masukkan nama toko" class="w-full rounded-xl px-3 py-2.5 text-sm" />
+        </div>
+        <button id="auth-submit" type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-xs transition">
+          Masuk sebagai Owner
+        </button>
       </form>
-      <div id="auth-join-wrap" class="hidden mt-5 pt-4 border-t border-slate-200 space-y-2"><p class="text-xs font-bold text-slate-700">Bergabung ke toko yang sudah ada</p><input id="auth-join-code" type="text" placeholder="Masukkan kode undangan toko" class="w-full rounded-xl px-3 py-3 uppercase"/><button onclick="joinStoreWithCode()" class="w-full py-2.5 rounded-xl border border-blue-200 text-blue-700 text-sm font-bold">Gabung dengan kode</button></div>
-      <p id="auth-message" class="text-xs text-center text-slate-500 mt-4" aria-live="polite">Gunakan akun untuk menyinkronkan data toko antar perangkat.</p>
-      <button id="auth-local-continue" onclick="continueLocalMode()" class="hidden w-full mt-3 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Lanjutkan tanpa akun (perangkat ini saja)</button>
+
+      <div id="auth-join-wrap" class="hidden mt-4 pt-3 border-t border-slate-200 space-y-2">
+        <p class="text-xs font-bold text-slate-700">Gabung ke Toko Cloud dengan Kode Undangan</p>
+        <input id="auth-join-code" type="text" placeholder="Masukkan kode undangan toko" class="w-full rounded-xl px-3 py-2.5 uppercase text-xs" />
+        <button type="button" onclick="joinStoreWithCode()" class="w-full py-2 rounded-xl border border-blue-200 text-blue-700 text-xs font-bold">Gabung dengan kode</button>
+      </div>
+
+      <p id="auth-message" class="text-xs text-center text-slate-500 mt-4" aria-live="polite">
+        Owner dapat mendaftar umum dengan Email/No. HP. Akun uji coba Owner tersedia (081918431144).
+      </p>
     </div>
   </div>
 
@@ -102,7 +151,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-slate-900 text-base leading-tight">NotaKu POS</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.3.3</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">v0.4.0</span>
           </div>
           <p class="text-[11px] text-slate-500 hidden sm:block">Universal Business POS · Offline-first</p>
         </div>
@@ -119,6 +168,12 @@
 
       <!-- ACTION STATUS -->
       <div class="flex items-center gap-1.5 sm:gap-2">
+        <span id="header-user-badge" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
+          Owner
+        </span>
+        <button onclick="logoutActiveUser()" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">
+          Keluar
+        </button>
         <button id="btn-install-app" onclick="triggerInstallPWA()" class="hidden items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-xs">
           <span>+ Install App</span>
         </button>
@@ -134,7 +189,16 @@
   </header>
 
   <!-- MAIN CONTENT -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-3">
+    <!-- BAR TOMBOL KEMBALI KE HALAMAN SEBELUMNYA -->
+    <div id="back-nav-bar" class="hidden bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 shadow-2xs flex items-center justify-between gap-2">
+      <button type="button" onclick="goBackPreviousTab()" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-xl transition">
+        <span>←</span>
+        <span id="back-nav-label">Kembali ke Halaman Sebelumnya</span>
+      </button>
+      <span id="current-page-breadcrumb" class="text-[11px] font-semibold text-slate-500">Halaman Aktif</span>
+    </div>
+
     <div id="layout-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
       <!-- LEFT / MAIN WORKSPACE -->
@@ -313,16 +377,16 @@
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">ID Pelanggan (IDPEL)</label>
-                  <input type="text" id="pln-idpel" value="514120252697" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-mono" />
+                  <input type="text" id="pln-idpel" value="" placeholder="Masukkan ID Pelanggan" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-mono" />
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">NAMA PELANGGAN</label>
-                  <input type="text" id="pln-nama" value="SAILAN" oninput="this.value=this.value.toUpperCase(); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 uppercase" />
+                  <input type="text" id="pln-nama" value="" placeholder="Masukkan nama pelanggan" oninput="this.value=this.value.toUpperCase(); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 uppercase" />
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">TARIF / DAYA</label>
                   <div class="flex gap-1">
-                    <input type="text" id="pln-tarif" value="R1 - 450" oninput="this.value=this.value.toUpperCase(); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50" />
+                    <input type="text" id="pln-tarif" value="" placeholder="Contoh: R1 - 450" oninput="this.value=this.value.toUpperCase(); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50" />
                     <select onchange="if(this.value){document.getElementById('pln-tarif').value=this.value; renderReceipt();}" class="border border-slate-200 rounded-lg px-1.5 py-1.5 bg-slate-100">
                       <option value="">Pilih</option>
                       <option value="R1 - 450">R1 - 450</option>
@@ -336,23 +400,23 @@
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">BULAN (Jml Bln)</label>
-                  <input type="number" id="pln-bulan" value="1" min="1" oninput="clampMinOne(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50" />
+                  <input type="number" id="pln-bulan" value="" placeholder="1" min="1" oninput="clampMinOne(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50" />
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">PERIODE (YYYYMM)</label>
-                  <input type="text" id="pln-periode" value="202612" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-mono" />
+                  <input type="text" id="pln-periode" value="" placeholder="YYYYMM" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-mono" />
                 </div>
                 <div class="sm:col-span-2">
                   <label class="block font-semibold text-slate-600 mb-1">STAND MTR (Awal - Akhir)</label>
-                  <input type="text" id="pln-stand" value="19000-19035" oninput="renderReceipt()" placeholder="Contoh: 19000-19035" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-mono" />
+                  <input type="text" id="pln-stand" value="" placeholder="Awal - Akhir" oninput="renderReceipt()" placeholder="Contoh: 19000-19035" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-mono" />
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">TAGIHAN (Rp)</label>
-                  <input type="number" id="pln-tagihan" value="16002" min="0" oninput="clampNonNegative(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold" />
+                  <input type="number" id="pln-tagihan" value="" placeholder="0" min="0" oninput="clampNonNegative(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold" />
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">ADM LOKET (Rp)</label>
-                  <input type="number" id="pln-admin" value="2998" min="0" oninput="clampNonNegative(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold" />
+                  <input type="number" id="pln-admin" value="" placeholder="0" min="0" oninput="clampNonNegative(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold" />
                   <div class="flex flex-wrap gap-1 mt-1">
                     <button onclick="setPlnAdmin(2500)" class="text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200">2.500</button>
                     <button onclick="setPlnAdmin(2998)" class="text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200">2.998</button>
@@ -387,15 +451,15 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">Nama Produk / Layanan</label>
-                  <input type="text" id="ppob-product" value="Token PLN 50.000" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50" />
+                  <input type="text" id="ppob-product" value="" placeholder="Nama produk / layanan" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50" />
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">No. Tujuan / ID Pelanggan</label>
-                  <input type="text" id="ppob-target" value="14253647589" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-mono" />
+                  <input type="text" id="ppob-target" value="" placeholder="No. tujuan / ID pelanggan" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-mono" />
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">Nama Pelanggan / Akun</label>
-                  <input type="text" id="ppob-cust-name" value="BUDI SANTOSO" oninput="this.value=this.value.toUpperCase(); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50" />
+                  <input type="text" id="ppob-cust-name" value="" placeholder="Nama pelanggan / akun" oninput="this.value=this.value.toUpperCase(); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50" />
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">Status Transaksi</label>
@@ -408,13 +472,13 @@
                 <div id="ppob-token-box" class="sm:col-span-2">
                   <label class="block font-semibold text-slate-600 mb-1">Nomor Token / Stroom (20 Digit)</label>
                   <div class="flex gap-1">
-                    <input type="text" id="ppob-token-code" value="4829-1047-5920-3814-6290" oninput="formatTokenInput(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-amber-50/60 font-mono font-bold text-slate-900" />
+                    <input type="text" id="ppob-token-code" value="" placeholder="Nomor token 20 digit" oninput="formatTokenInput(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-amber-50/60 font-mono font-bold text-slate-900" />
                     <button onclick="generateToken20()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-medium whitespace-nowrap">Acak Token</button>
                   </div>
                 </div>
                 <div id="ppob-kwh-box">
                   <label class="block font-semibold text-slate-600 mb-1">Tarif / Daya & KWH</label>
-                  <input type="text" id="ppob-kwh" value="R1 / 1300 VA (33.5 KWH)" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50" />
+                  <input type="text" id="ppob-kwh" value="" placeholder="Tarif / Daya & KWH" oninput="renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50" />
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">No. Referensi / SN</label>
@@ -425,11 +489,11 @@
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">Nominal / Tagihan (Rp)</label>
-                  <input type="number" id="ppob-amount" value="50000" min="0" oninput="clampNonNegative(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold" />
+                  <input type="number" id="ppob-amount" value="" placeholder="0" min="0" oninput="clampNonNegative(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold" />
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-600 mb-1">Biaya Admin Loket (Rp)</label>
-                  <input type="number" id="ppob-admin" value="2500" min="0" oninput="clampNonNegative(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold" />
+                  <input type="number" id="ppob-admin" value="" placeholder="0" min="0" oninput="clampNonNegative(this); renderReceipt()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold" />
                   <div class="flex flex-wrap gap-1 mt-1">
                     <button onclick="setGeneralAdmin(0)" class="text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200">0</button>
                     <button onclick="setGeneralAdmin(2000)" class="text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200">2.000</button>
@@ -561,11 +625,12 @@
 
         <!-- TAB: PENGATURAN -->
         <section id="tab-pengaturan" class="tab-section hidden space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-2 shadow-2xs grid grid-cols-2 sm:grid-cols-4 gap-1">
-            <button onclick="setSettingsSubtab('identitas')" data-sub="identitas" class="sub-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">Identitas Toko</button>
-            <button onclick="setSettingsSubtab('printer')" data-sub="printer" class="sub-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">Printer & Kertas</button>
-            <button onclick="setSettingsSubtab('keamanan')" data-sub="keamanan" class="sub-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">Keamanan & PIN</button>
-            <button onclick="setSettingsSubtab('data')" data-sub="data" class="sub-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">Cadangan Data</button>
+          <div class="bg-white rounded-2xl border border-slate-200 p-2 shadow-2xs grid grid-cols-2 sm:grid-cols-5 gap-1">
+            <button id="subbtn-identitas" onclick="setSettingsSubtab('identitas')" data-sub="identitas" class="sub-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">Identitas Toko</button>
+            <button id="subbtn-printer" onclick="setSettingsSubtab('printer')" data-sub="printer" class="sub-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">Printer & Kertas</button>
+            <button id="subbtn-karyawan" onclick="setSettingsSubtab('karyawan')" data-sub="karyawan" class="sub-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">Karyawan & Akses</button>
+            <button id="subbtn-keamanan" onclick="setSettingsSubtab('keamanan')" data-sub="keamanan" class="sub-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">Keamanan & PIN</button>
+            <button id="subbtn-data" onclick="setSettingsSubtab('data')" data-sub="data" class="sub-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">Cadangan Data</button>
           </div>
 
           <!-- SUBTAB: IDENTITAS TOKO -->
@@ -644,6 +709,108 @@
             </div>
           </div>
 
+          <!-- SUBTAB: KARYAWAN, JABATAN & HAK AKSES (DAN UBAH PASSWORD KARYAWAN) -->
+          <div id="subtab-karyawan" class="hidden space-y-4">
+            <!-- FORM UBAH PASSWORD AKUN SENDIRI (TERSEDIA UNTUK KARYAWAN MAUPUN OWNER) -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
+              <div>
+                <h2 class="text-base font-bold text-slate-800">Ubah Password Akun Login</h2>
+                <p id="password-account-info" class="text-xs text-slate-500">Karyawan maupun Owner dapat memperbarui password login masing-masing di sini.</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Password Lama</label>
+                  <input type="password" id="acc-old-password" placeholder="Masukkan password lama" class="w-full rounded-xl px-3 py-2 bg-slate-50" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Password Baru (min. 6 karakter)</label>
+                  <input type="password" id="acc-new-password" placeholder="Masukkan password baru" class="w-full rounded-xl px-3 py-2 bg-slate-50" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Konfirmasi Password Baru</label>
+                  <input type="password" id="acc-confirm-password" placeholder="Ulangi password baru" class="w-full rounded-xl px-3 py-2 bg-slate-50" />
+                </div>
+              </div>
+              <button type="button" onclick="handleChangeAccountPassword()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+                Simpan Password Baru
+              </button>
+            </div>
+
+            <!-- MANAJEMEN AKUN KARYAWAN & HAK AKSES (KHUSUS OWNER) -->
+            <div id="owner-employee-manager" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <h2 class="text-base font-bold text-slate-800">Kelola Akun Karyawan, Jabatan & Hak Akses Menu</h2>
+                  <p class="text-xs text-slate-500">Hanya Owner yang dapat membuat akun karyawan dan menentukan jabatan serta menu yang dapat diakses.</p>
+                </div>
+                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-700">KHUSUS OWNER</span>
+              </div>
+
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-3 text-xs">
+                <h3 class="font-bold text-slate-800 uppercase tracking-wide">Buat Akun Karyawan Baru</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Nama Lengkap Karyawan</label>
+                    <input type="text" id="emp-new-name" placeholder="Nama karyawan" class="w-full rounded-xl px-3 py-2 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Username (Email / No. HP)</label>
+                    <input type="text" id="emp-new-username" placeholder="Contoh: 081234567890 atau kasir1" class="w-full rounded-xl px-3 py-2 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Password Awal Karyawan</label>
+                    <input type="password" id="emp-new-password" placeholder="Min. 6 karakter" class="w-full rounded-xl px-3 py-2 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Jabatan & Tingkat Akses</label>
+                    <select id="emp-new-position" onchange="onEmpPositionPresetChange()" class="w-full rounded-xl px-3 py-2 bg-white font-semibold">
+                      <option value="Kasir">Kasir (Default: Kasir, Stok, Laporan)</option>
+                      <option value="Kepala Toko / Supervisor">Kepala Toko / Supervisor (Akses Penuh)</option>
+                      <option value="Admin Gudang & Laporan">Admin Gudang & Laporan (Stok & Laporan)</option>
+                      <option value="Kustom">Jabatan Kustom (Pilih Izin Manual)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="pt-1 space-y-2">
+                  <label class="flex items-center gap-2 font-bold text-blue-700 cursor-pointer">
+                    <input type="checkbox" id="emp-full-access" onchange="toggleEmpFullAccessCheckbox()" class="rounded text-blue-600" />
+                    <span>Berikan Akses Penuh Semua Menu Aplikasi (Jabatan Khusus yang Ditentukan Owner)</span>
+                  </label>
+                  <div id="emp-menu-permissions-box" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+                    <label class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                      <input type="checkbox" class="emp-perm-chk" value="kasir" checked /> <span>Kasir</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                      <input type="checkbox" class="emp-perm-chk" value="menu" checked /> <span>Stok & Produk</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                      <input type="checkbox" class="emp-perm-chk" value="riwayat" checked /> <span>Laporan & Riwayat</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                      <input type="checkbox" class="emp-perm-chk" value="dashboard" /> <span>Dashboard Ringkasan</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                      <input type="checkbox" class="emp-perm-chk" value="lainnya" /> <span>Menu Lainnya</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                      <input type="checkbox" class="emp-perm-chk" value="pengaturan_penuh" /> <span>Pengaturan Toko Penuh</span>
+                    </label>
+                  </div>
+                </div>
+
+                <button type="button" onclick="handleCreateEmployeeAccount()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">
+                  + Buat Akun Karyawan
+                </button>
+              </div>
+
+              <div class="space-y-2">
+                <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wide">Daftar Akun Karyawan Terdaftar</h3>
+                <div id="employee-accounts-list" class="divide-y divide-slate-100"></div>
+              </div>
+            </div>
+          </div>
+
           <!-- SUBTAB: KEAMANAN & PIN -->
           <div id="subtab-keamanan" class="hidden space-y-4">
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4">
@@ -694,7 +861,7 @@
                   <button onclick="handleChangePin()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
                     Simpan Perubahan PIN
                   </button>
-                  <button onclick="handleClearOwnPin()" class="px-3 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+                  <button onclick="openSecurityVerifyModal('clear_pin')" class="px-3 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
                     Hapus PIN Saya
                   </button>
                 </div>
@@ -711,7 +878,7 @@
                     <button onclick="handleEnrollFingerprint()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
                       Daftarkan Fingerprint
                     </button>
-                    <button onclick="handleDisableFingerprint()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                    <button onclick="openSecurityVerifyModal('disable_fingerprint')" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
                       Nonaktifkan
                     </button>
                   </div>
@@ -829,7 +996,7 @@
   <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 border border-slate-200">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.3.3</h3>
+        <h3 class="font-bold text-base text-slate-900">Instalasi NotaKu POS v0.4.0</h3>
         <button onclick="closeInstallModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
       </div>
       <div class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
@@ -842,6 +1009,39 @@
     </div>
   </div>
 
+
+
+  <!-- MODAL VERIFIKASI PIN / FINGERPRINT SEBELUM HAPUS PIN ATAU NONAKTIFKAN FINGERPRINT -->
+  <div id="sec-verify-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5 border border-slate-200 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 id="sec-verify-title" class="font-bold text-base text-slate-900">Verifikasi Keamanan</h3>
+          <p id="sec-verify-desc" class="text-[11px] text-slate-500">Verifikasi PIN atau Fingerprint Anda sebelum menonaktifkan proteksi keamanan.</p>
+        </div>
+        <button onclick="closeSecurityVerifyModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <label class="block font-semibold text-slate-700">Masukkan PIN Saat Ini</label>
+        <input type="password" inputmode="numeric" maxlength="6" id="sec-verify-pin-input" placeholder="PIN 4–6 digit" class="w-full rounded-xl px-3 py-2.5 bg-slate-50 font-mono text-sm" />
+        <p id="sec-verify-error" class="text-[11px] text-rose-600 font-medium hidden"></p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
+        <button type="button" onclick="confirmSecurityActionWithPin()" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold transition">
+          Verifikasi PIN & Lanjutkan
+        </button>
+        <button type="button" id="btn-sec-verify-fp" onclick="confirmSecurityActionWithFingerprint()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">
+          Verifikasi Fingerprint
+        </button>
+      </div>
+
+      <button type="button" onclick="closeSecurityVerifyModal()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+        Batal
+      </button>
+    </div>
+  </div>
 
   <!-- MODAL VOID TRANSAKSI (ALASAN + VERIFIKASI PIN / FINGERPRINT) -->
   <div id="void-tx-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
@@ -1129,7 +1329,7 @@
           }));
       }
 
-      ['expenses', 'customers', 'suppliers', 'purchases', 'stockMovements', 'activityLogs'].forEach(key => {
+      ['expenses', 'customers', 'suppliers', 'purchases', 'stockMovements', 'activityLogs', 'ownerAccounts', 'employeeAccounts'].forEach(key => {
         if (Array.isArray(raw[key])) base[key] = raw[key].slice(0, 5000);
       });
       return base;
@@ -1152,9 +1352,7 @@
     let ppobCat = 'pln_tagihan';
     let lastSavedSnapshotJSON = '';
     let stockCommittedByCart = {};
-    let cart = [
-      { id: 101, name: 'Kopi Susu Gula Aren', qty: 1, price: 15000 }
-    ];
+    let cart = [];
     let isLiveClock = true;
     let clockInterval = null;
     let btCharacteristic = null;
@@ -1289,9 +1487,54 @@
       else panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    // NAVIGATION
-    function switchTab(tab) {
+    // NAVIGATION + BACK BAR + RBAC ENFORCEMENT
+    let tabHistoryStack = [];
+    const TAB_LABELS = {
+      dashboard: 'Dashboard',
+      kasir: 'Kasir',
+      menu: 'Stok & Produk',
+      riwayat: 'Laporan & Riwayat',
+      lainnya: 'Menu Lainnya',
+      pengaturan: 'Pengaturan',
+      struk: 'Pratinjau Struk'
+    };
+
+    function updateBackNavBar() {
+      const bar = document.getElementById('back-nav-bar');
+      const labelEl = document.getElementById('back-nav-label');
+      const crumbEl = document.getElementById('current-page-breadcrumb');
+      if (!bar) return;
+      if (tabHistoryStack.length > 0) {
+        const prevTab = tabHistoryStack[tabHistoryStack.length - 1];
+        bar.classList.remove('hidden');
+        if (labelEl) labelEl.textContent = `Kembali ke ${TAB_LABELS[prevTab] || 'Halaman Sebelumnya'}`;
+      } else {
+        bar.classList.add('hidden');
+      }
+      if (crumbEl) {
+        crumbEl.textContent = `Halaman: ${TAB_LABELS[activeTab] || activeTab}`;
+      }
+    }
+
+    function goBackPreviousTab() {
+      if (!tabHistoryStack.length) return;
+      const prevTab = tabHistoryStack.pop();
+      switchTab(prevTab, true);
+    }
+
+    function switchTab(tab, isBackNav = false) {
+      if (!canAccessTab(tab)) {
+        showToast('Akses ditolak: Jabatan Anda tidak memiliki izin membuka menu ini.');
+        const fallback = getFirstAllowedTab();
+        if (tab !== fallback) return switchTab(fallback, true);
+        return;
+      }
+      if (!isBackNav && activeTab && activeTab !== tab) {
+        tabHistoryStack.push(activeTab);
+        if (tabHistoryStack.length > 20) tabHistoryStack.shift();
+      }
       activeTab = tab;
+      updateBackNavBar();
       const isDesktop = window.innerWidth >= 1024;
       document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
       const workspaceCol = document.getElementById('workspace-col');
@@ -3160,6 +3403,11 @@
       if (selectEl) {
         const prevVal = selectEl.value || 'default_cashier';
         const options = [{ value: 'default_cashier', label: 'Kasir Umum / Perangkat Kasir' }];
+        (appData.employeeAccounts || []).forEach(emp => {
+          if (!options.some(o => o.value === emp.id)) {
+            options.push({ value: emp.id, label: `${emp.name} (${emp.username})` });
+          }
+        });
         Object.entries(sec.cashierPins || {}).forEach(([k, v]) => {
           if (k !== 'default_cashier' && !options.some(o => o.value === k)) {
             options.push({ value: k, label: v?.label || k });
@@ -3204,20 +3452,667 @@
       `).join('');
     }
 
+
+    // =========================================================================
+    // NOTAKU POS v0.4.0 — LOGIN OWNER & KARYAWAN, RBAC, AKUN UJI COBA, VERIFIKASI KEAMANAN
+    // =========================================================================
+    const SESSION_STORAGE_KEY = 'notaku_pos_active_user_v040';
+    let loginRoleType = 'owner'; // 'owner' | 'employee'
+    let activeLocalUser = null; // { id, role: 'owner'|'employee', username, name, position, fullAccess, permissions: [] }
+    let pendingSecurityAction = null; // 'clear_pin' | 'disable_fingerprint'
+
+    function normalizeIdentifier(val) {
+      return String(val || '').trim().toLowerCase();
+    }
+
+    async function hashUserPassword(password, salt = 'notaku_v040_pwd') {
+      const data = new TextEncoder().encode(`${salt}::${password}`);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function ensureDefaultAccountsState() {
+      if (!Array.isArray(appData.ownerAccounts)) appData.ownerAccounts = [];
+      if (!Array.isArray(appData.employeeAccounts)) appData.employeeAccounts = [];
+
+      // Buat akun percobaan Owner default: username 081918431144, password 11223344
+      const demoUser = '081918431144';
+      const existsDemo = appData.ownerAccounts.some(o => normalizeIdentifier(o.username) === demoUser);
+      if (!existsDemo) {
+        const demoHash = await hashUserPassword('11223344');
+        appData.ownerAccounts.push({
+          id: 'owner_demo_081918431144',
+          name: 'Owner NotaKu (Uji Coba)',
+          username: demoUser,
+          passwordHash: demoHash,
+          storeName: appData.settings.storeName || 'NotaKu POS',
+          createdAt: new Date().toISOString()
+        });
+        persistData();
+      }
+    }
+
+    function setLoginRoleType(roleType) {
+      loginRoleType = roleType === 'employee' ? 'employee' : 'owner';
+      const btnOwner = document.getElementById('login-role-owner');
+      const btnEmp = document.getElementById('login-role-employee');
+      const ownerTabs = document.getElementById('owner-auth-mode-tabs');
+      const empNotice = document.getElementById('employee-login-notice');
+      const idLabel = document.getElementById('auth-identifier-label');
+      const idInput = document.getElementById('auth-email');
+      const submitBtn = document.getElementById('auth-submit');
+
+      if (loginRoleType === 'owner') {
+        btnOwner.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition';
+        btnEmp.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+        ownerTabs.classList.remove('hidden');
+        empNotice.classList.add('hidden');
+        idLabel.textContent = 'Email atau Nomor HP Owner';
+        idInput.placeholder = 'Email atau Nomor HP (uji coba: 081918431144)';
+        setAuthMode(authMode);
+      } else {
+        btnEmp.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition';
+        btnOwner.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+        ownerTabs.classList.add('hidden');
+        empNotice.classList.remove('hidden');
+        document.getElementById('auth-name-wrap').classList.add('hidden');
+        document.getElementById('auth-store-wrap').classList.add('hidden');
+        idLabel.textContent = 'Username Karyawan (Email / No. HP)';
+        idInput.placeholder = 'Masukkan username karyawan yang dibuat Owner';
+        submitBtn.textContent = 'Masuk sebagai Karyawan';
+      }
+    }
+
+    // Override setAuthMode for Owner Login/Register
+    setAuthMode = function(mode) {
+      authMode = mode === 'register' ? 'register' : 'login';
+      const tabLogin = document.getElementById('auth-tab-login');
+      const tabReg = document.getElementById('auth-tab-register');
+      if (tabLogin) tabLogin.className = `flex-1 py-2 rounded-lg text-sm font-bold ${authMode==='login'?'bg-white shadow-sm':'text-slate-500'}`;
+      if (tabReg) tabReg.className = `flex-1 py-2 rounded-lg text-sm font-bold ${authMode==='register'?'bg-white shadow-sm':'text-slate-500'}`;
+      document.getElementById('auth-name-wrap').classList.toggle('hidden', authMode !== 'register');
+      document.getElementById('auth-store-wrap').classList.toggle('hidden', authMode !== 'register');
+      document.getElementById('auth-submit').textContent = authMode === 'register' ? 'Daftar & Masuk sebagai Owner' : 'Masuk sebagai Owner';
+      document.getElementById('auth-password').autocomplete = authMode === 'register' ? 'new-password' : 'current-password';
+    };
+
+    async function submitUnifiedAuth(event) {
+      event.preventDefault();
+      await ensureDefaultAccountsState();
+      const identifierRaw = (document.getElementById('auth-email').value || '').trim();
+      const identifier = normalizeIdentifier(identifierRaw);
+      const password = document.getElementById('auth-password').value || '';
+
+      if (!identifier || !password) {
+        return authMessage('Email / Nomor HP dan password wajib diisi.', true);
+      }
+
+      if (loginRoleType === 'employee') {
+        const emp = (appData.employeeAccounts || []).find(e => normalizeIdentifier(e.username) === identifier);
+        if (!emp) {
+          return authMessage('Akun karyawan tidak ditemukan. Minta Owner membuatkan akun terlebih dahulu.', true);
+        }
+        if (emp.active === false) {
+          return authMessage('Akun karyawan ini sedang dinonaktifkan oleh Owner.', true);
+        }
+        const pwdHash = await hashUserPassword(password);
+        if (pwdHash !== emp.passwordHash) {
+          return authMessage('Password karyawan salah.', true);
+        }
+        activeLocalUser = {
+          id: emp.id,
+          role: 'employee',
+          username: emp.username,
+          name: emp.name,
+          position: emp.position || 'Kasir',
+          fullAccess: !!emp.fullAccess,
+          permissions: Array.isArray(emp.permissions) ? emp.permissions : ['kasir', 'menu', 'riwayat']
+        };
+        try { sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(activeLocalUser)); } catch (_) {}
+        addActivityLog('EMPLOYEE_LOGIN', `Karyawan masuk: ${emp.name}`, `Jabatan: ${emp.position || 'Kasir'}`);
+        persistData();
+        onUserAuthenticated();
+        return;
+      }
+
+      // LOGIN / DAFTAR OWNER
+      if (authMode === 'register') {
+        const name = (document.getElementById('auth-name').value || '').trim();
+        const storeName = (document.getElementById('auth-store').value || '').trim();
+        if (!name || !storeName) {
+          return authMessage('Nama lengkap Owner dan Nama Toko wajib diisi.', true);
+        }
+        if (password.length < 6) {
+          return authMessage('Password minimal 6 karakter.', true);
+        }
+        const exists = (appData.ownerAccounts || []).some(o => normalizeIdentifier(o.username) === identifier);
+        if (exists) {
+          return authMessage('Email atau Nomor HP sudah terdaftar sebagai Owner. Silakan pilih tab Masuk Owner.', true);
+        }
+
+        // Jika Supabase dikonfigurasi & identifier berupa email valid, coba sinkron ke Supabase juga
+        if (supabaseClient && identifier.includes('@')) {
+          try {
+            const { data, error } = await supabaseClient.auth.signUp({
+              email: identifierRaw,
+              password,
+              options: { data: { full_name: name } }
+            });
+            if (!error && data?.session) {
+              authSession = data.session;
+              await supabaseClient.rpc('notaku_create_store', { p_store_name: storeName });
+              await activateCloudAccount();
+            }
+          } catch (_) {}
+        }
+
+        const pwdHash = await hashUserPassword(password);
+        const newOwner = {
+          id: 'owner_' + Date.now(),
+          name,
+          username: identifierRaw,
+          passwordHash: pwdHash,
+          storeName,
+          createdAt: new Date().toISOString()
+        };
+        appData.ownerAccounts.push(newOwner);
+        appData.settings.storeName = storeName;
+        activeLocalUser = {
+          id: newOwner.id,
+          role: 'owner',
+          username: newOwner.username,
+          name: newOwner.name,
+          position: 'Owner',
+          fullAccess: true,
+          permissions: ['dashboard', 'kasir', 'menu', 'riwayat', 'lainnya', 'pengaturan', 'struk']
+        };
+        try { sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(activeLocalUser)); } catch (_) {}
+        addActivityLog('OWNER_REGISTERED', `Owner baru mendaftar: ${name}`, `Toko: ${storeName}`);
+        persistData();
+        onUserAuthenticated();
+        return;
+      }
+
+      // Mode Login Owner
+      const localOwner = (appData.ownerAccounts || []).find(o => normalizeIdentifier(o.username) === identifier);
+      if (localOwner) {
+        const pwdHash = await hashUserPassword(password);
+        if (pwdHash !== localOwner.passwordHash) {
+          return authMessage('Password Owner salah.', true);
+        }
+        activeLocalUser = {
+          id: localOwner.id,
+          role: 'owner',
+          username: localOwner.username,
+          name: localOwner.name,
+          position: 'Owner',
+          fullAccess: true,
+          permissions: ['dashboard', 'kasir', 'menu', 'riwayat', 'lainnya', 'pengaturan', 'struk']
+        };
+        try { sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(activeLocalUser)); } catch (_) {}
+        addActivityLog('OWNER_LOGIN', `Owner masuk: ${localOwner.name}`, `Akun: ${localOwner.username}`);
+        persistData();
+        onUserAuthenticated();
+        return;
+      }
+
+      // Fallback login Supabase jika email terdaftar di cloud
+      if (supabaseClient && identifier.includes('@')) {
+        try {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email: identifierRaw, password });
+          if (error) throw error;
+          authSession = data.session;
+          await activateCloudAccount();
+          activeLocalUser = {
+            id: data.user?.id || 'cloud_owner',
+            role: currentStoreRole === 'cashier' ? 'employee' : 'owner',
+            username: identifierRaw,
+            name: data.user?.user_metadata?.full_name || identifierRaw,
+            position: currentStoreRole === 'cashier' ? 'Kasir' : 'Owner',
+            fullAccess: currentStoreRole !== 'cashier',
+            permissions: currentStoreRole === 'cashier' ? ['kasir', 'menu', 'riwayat'] : ['dashboard', 'kasir', 'menu', 'riwayat', 'lainnya', 'pengaturan', 'struk']
+          };
+          try { sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(activeLocalUser)); } catch (_) {}
+          onUserAuthenticated();
+          return;
+        } catch (err) {
+          return authMessage(err.message || 'Akun Owner tidak ditemukan atau password salah.', true);
+        }
+      }
+
+      authMessage('Akun Owner tidak ditemukan. Silakan daftar terlebih dahulu atau gunakan akun uji coba 081918431144.', true);
+    }
+
+    function onUserAuthenticated() {
+      closeAuthGate();
+      tabHistoryStack = [];
+      applyRolePermissionsUI();
+      loadSettingsUI();
+      refreshAllViews();
+      const startTab = getFirstAllowedTab();
+      switchTab(startTab, true);
+      showToast(`Selamat datang, ${activeLocalUser?.name || 'Pengguna'} (${activeLocalUser?.position || 'Owner'})`);
+    }
+
+    function logoutActiveUser() {
+      if (activeLocalUser) {
+        addActivityLog('USER_LOGOUT', `Keluar akun: ${activeLocalUser.name}`, `Peran: ${activeLocalUser.position}`);
+        persistData();
+      }
+      activeLocalUser = null;
+      tabHistoryStack = [];
+      try { sessionStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
+      if (supabaseClient && authSession) {
+        supabaseClient.auth.signOut().catch(() => {});
+        authSession = null;
+      }
+      document.getElementById('auth-password').value = '';
+      openAuthGate();
+      authMessage('Anda telah keluar. Silakan masuk kembali.');
+    }
+
+    function isOwnerUser() {
+      if (!activeLocalUser) return !authSession || currentStoreRole === 'owner';
+      return activeLocalUser.role === 'owner';
+    }
+
+    function canAccessTab(tab) {
+      if (!activeLocalUser) return true;
+      if (activeLocalUser.role === 'owner' || activeLocalUser.fullAccess) return true;
+      const perms = Array.isArray(activeLocalUser.permissions) ? activeLocalUser.permissions : ['kasir', 'menu', 'riwayat'];
+      if (tab === 'struk') return perms.includes('kasir') || perms.includes('riwayat');
+      if (tab === 'pengaturan') {
+        // Karyawan tetap bisa membuka pengaturan khusus untuk ubah password & PIN sendiri
+        return true;
+      }
+      if (perms.includes('pengaturan_penuh') && tab === 'pengaturan') return true;
+      return perms.includes(tab);
+    }
+
+    function getFirstAllowedTab() {
+      if (isOwnerUser() || activeLocalUser?.fullAccess) return 'kasir';
+      const order = ['kasir', 'menu', 'riwayat', 'dashboard', 'lainnya', 'pengaturan'];
+      for (const t of order) {
+        if (canAccessTab(t)) return t;
+      }
+      return 'kasir';
+    }
+
+    function applyRolePermissionsUI() {
+      const badge = document.getElementById('header-user-badge');
+      if (badge && activeLocalUser) {
+        badge.textContent = `${activeLocalUser.role === 'owner' ? '👑 Owner' : '🧑‍💼 ' + (activeLocalUser.position || 'Karyawan')}: ${activeLocalUser.name}`;
+      }
+
+      // Sembunyikan tombol navigasi atas & bawah sesuai hak akses jabatan karyawan
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const navTab = btn.dataset.nav;
+        const allowed = canAccessTab(navTab);
+        btn.classList.toggle('hidden', !allowed);
+      });
+
+      // Tambahkan tombol cepat ke Pengaturan Akun/Password bagi karyawan jika menu 'lainnya' disembunyikan
+      const ownerOnlySettings = !isOwnerUser() && !activeLocalUser?.fullAccess && !(activeLocalUser?.permissions || []).includes('pengaturan_penuh');
+      const subIdentitas = document.getElementById('subbtn-identitas');
+      const subPrinter = document.getElementById('subbtn-printer');
+      const subData = document.getElementById('subbtn-data');
+      const ownerEmpMgr = document.getElementById('owner-employee-manager');
+      const pwdInfo = document.getElementById('password-account-info');
+
+      if (subIdentitas) subIdentitas.classList.toggle('hidden', ownerOnlySettings);
+      if (subPrinter) subPrinter.classList.toggle('hidden', ownerOnlySettings);
+      if (subData) subData.classList.toggle('hidden', ownerOnlySettings);
+      if (ownerEmpMgr) ownerEmpMgr.classList.toggle('hidden', !isOwnerUser());
+      if (pwdInfo && activeLocalUser) {
+        pwdInfo.textContent = `Akun aktif: ${activeLocalUser.name} (${activeLocalUser.username}) · Jabatan: ${activeLocalUser.position}`;
+      }
+
+      // Pastikan ada tombol akses pengaturan bagi karyawan di header
+      let empSettingsBtn = document.getElementById('btn-emp-settings-shortcut');
+      if (!empSettingsBtn) {
+        const headerActions = document.getElementById('btn-bt-header')?.parentElement;
+        if (headerActions) {
+          empSettingsBtn = document.createElement('button');
+          empSettingsBtn.id = 'btn-emp-settings-shortcut';
+          empSettingsBtn.textContent = '⚙️ Akun';
+          empSettingsBtn.className = 'text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition';
+          empSettingsBtn.onclick = () => {
+            switchTab('pengaturan');
+            setSettingsSubtab(ownerOnlySettings ? 'karyawan' : 'identitas');
+          };
+          headerActions.insertBefore(empSettingsBtn, headerActions.firstChild);
+        }
+      }
+      if (empSettingsBtn) {
+        empSettingsBtn.classList.toggle('hidden', !ownerOnlySettings);
+      }
+
+      renderEmployeeAccountsList();
+    }
+
+    // Override getCurrentActorInfo to prioritize activeLocalUser
+    getCurrentActorInfo = function() {
+      if (activeLocalUser) {
+        return {
+          signed: true,
+          email: activeLocalUser.username,
+          name: activeLocalUser.name,
+          role: activeLocalUser.role === 'owner' ? 'owner' : 'cashier',
+          position: activeLocalUser.position || (activeLocalUser.role === 'owner' ? 'Owner' : 'Kasir')
+        };
+      }
+      const signed = !!authSession;
+      const email = signed ? (authSession.user?.email || 'pengguna') : 'Perangkat Lokal';
+      const name = signed ? (authSession.user?.user_metadata?.full_name || email) : (appData.settings.storeName || 'Operator Toko');
+      const role = signed ? (currentStoreRole === 'owner' ? 'owner' : 'cashier') : 'owner';
+      return { signed, email, name, role, position: role === 'owner' ? 'Owner' : 'Kasir' };
+    };
+
+    // EMPLOYEE ACCOUNT CREATION & MANAGEMENT BY OWNER
+    function onEmpPositionPresetChange() {
+      const pos = document.getElementById('emp-new-position')?.value || 'Kasir';
+      const fullChk = document.getElementById('emp-full-access');
+      const permChks = document.querySelectorAll('.emp-perm-chk');
+      if (pos === 'Kepala Toko / Supervisor') {
+        if (fullChk) fullChk.checked = true;
+        permChks.forEach(c => { c.checked = true; c.disabled = true; });
+      } else if (pos === 'Admin Gudang & Laporan') {
+        if (fullChk) fullChk.checked = false;
+        permChks.forEach(c => {
+          c.disabled = false;
+          c.checked = ['menu', 'riwayat'].includes(c.value);
+        });
+      } else if (pos === 'Kasir') {
+        if (fullChk) fullChk.checked = false;
+        permChks.forEach(c => {
+          c.disabled = false;
+          c.checked = ['kasir', 'menu', 'riwayat'].includes(c.value);
+        });
+      } else {
+        if (fullChk) fullChk.checked = false;
+        permChks.forEach(c => { c.disabled = false; });
+      }
+    }
+
+    function toggleEmpFullAccessCheckbox() {
+      const isFull = !!document.getElementById('emp-full-access')?.checked;
+      document.querySelectorAll('.emp-perm-chk').forEach(c => {
+        if (isFull) c.checked = true;
+        c.disabled = isFull;
+      });
+    }
+
+    async function handleCreateEmployeeAccount() {
+      if (!isOwnerUser()) {
+        return showToast('Hanya Owner yang dapat membuat akun karyawan');
+      }
+      const name = (document.getElementById('emp-new-name')?.value || '').trim();
+      const username = (document.getElementById('emp-new-username')?.value || '').trim();
+      const password = document.getElementById('emp-new-password')?.value || '';
+      const position = document.getElementById('emp-new-position')?.value || 'Kasir';
+      const fullAccess = !!document.getElementById('emp-full-access')?.checked;
+
+      if (!name || !username) return showToast('Nama dan username karyawan wajib diisi');
+      if (password.length < 6) return showToast('Password karyawan minimal 6 karakter');
+
+      const normUser = normalizeIdentifier(username);
+      if ((appData.employeeAccounts || []).some(e => normalizeIdentifier(e.username) === normUser) ||
+          (appData.ownerAccounts || []).some(o => normalizeIdentifier(o.username) === normUser)) {
+        return showToast('Username/Nomor HP tersebut sudah digunakan');
+      }
+
+      const permissions = fullAccess
+        ? ['dashboard', 'kasir', 'menu', 'riwayat', 'lainnya', 'pengaturan', 'pengaturan_penuh', 'struk']
+        : Array.from(document.querySelectorAll('.emp-perm-chk:checked')).map(c => c.value);
+
+      if (!permissions.length) {
+        return showToast('Pilih minimal satu hak akses menu untuk karyawan');
+      }
+
+      const passwordHash = await hashUserPassword(password);
+      if (!Array.isArray(appData.employeeAccounts)) appData.employeeAccounts = [];
+      appData.employeeAccounts.push({
+        id: 'emp_' + Date.now(),
+        name,
+        username,
+        passwordHash,
+        position,
+        fullAccess,
+        permissions,
+        active: true,
+        createdAt: new Date().toISOString()
+      });
+
+      addActivityLog(
+        'EMPLOYEE_CREATED',
+        `Akun karyawan dibuat: ${name}`,
+        `Username: ${username} · Jabatan: ${position} · Akses: ${fullAccess ? 'Penuh' : permissions.join(', ')}`
+      );
+      persistData();
+
+      document.getElementById('emp-new-name').value = '';
+      document.getElementById('emp-new-username').value = '';
+      document.getElementById('emp-new-password').value = '';
+      renderEmployeeAccountsList();
+      renderSecuritySettingsUI();
+      renderActivityLogs();
+      showToast(`Akun karyawan ${name} berhasil dibuat`);
+    }
+
+    function toggleEmployeeFullAccessById(empId) {
+      if (!isOwnerUser()) return;
+      const emp = (appData.employeeAccounts || []).find(e => e.id === empId);
+      if (!emp) return;
+      emp.fullAccess = !emp.fullAccess;
+      emp.permissions = emp.fullAccess
+        ? ['dashboard', 'kasir', 'menu', 'riwayat', 'lainnya', 'pengaturan', 'pengaturan_penuh', 'struk']
+        : ['kasir', 'menu', 'riwayat'];
+      addActivityLog(
+        'EMPLOYEE_ACCESS_UPDATED',
+        `Hak akses karyawan diubah: ${emp.name}`,
+        emp.fullAccess ? 'Diberikan akses penuh semua menu' : 'Dibatasi ke Kasir, Stok, dan Laporan'
+      );
+      persistData();
+      renderEmployeeAccountsList();
+      renderActivityLogs();
+      showToast('Hak akses karyawan diperbarui');
+    }
+
+    function deleteEmployeeAccountById(empId) {
+      if (!isOwnerUser()) return;
+      const emp = (appData.employeeAccounts || []).find(e => e.id === empId);
+      if (!emp) return;
+      appData.employeeAccounts = appData.employeeAccounts.filter(e => e.id !== empId);
+      addActivityLog('EMPLOYEE_DELETED', `Akun karyawan dihapus: ${emp.name}`, `Username: ${emp.username}`);
+      persistData();
+      renderEmployeeAccountsList();
+      renderSecuritySettingsUI();
+      renderActivityLogs();
+      showToast('Akun karyawan dihapus');
+    }
+
+    function renderEmployeeAccountsList() {
+      const list = document.getElementById('employee-accounts-list');
+      if (!list) return;
+      const emps = Array.isArray(appData.employeeAccounts) ? appData.employeeAccounts : [];
+      if (!emps.length) {
+        list.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">Belum ada akun karyawan yang dibuat oleh Owner.</p>';
+        return;
+      }
+      list.innerHTML = emps.map(e => `
+        <div class="py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-800">${escapeHTML(e.name)} <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHTML(e.position || 'Kasir')}</span></div>
+            <div class="text-slate-500 mt-0.5">Username: <span class="font-mono font-semibold">${escapeHTML(e.username)}</span></div>
+            <div class="text-[11px] text-blue-700 mt-0.5">Akses: ${e.fullAccess ? 'Akses Penuh Semua Menu' : escapeHTML((e.permissions || []).join(', '))}</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="toggleEmployeeFullAccessById('${escapeHTML(e.id)}')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold">
+              ${e.fullAccess ? 'Batasi ke Kasir/Stok/Laporan' : 'Beri Akses Penuh'}
+            </button>
+            <button type="button" onclick="deleteEmployeeAccountById('${escapeHTML(e.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">
+              Hapus
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function handleChangeAccountPassword() {
+      if (!activeLocalUser) return showToast('Silakan masuk terlebih dahulu');
+      const oldPwd = document.getElementById('acc-old-password')?.value || '';
+      const newPwd = document.getElementById('acc-new-password')?.value || '';
+      const confPwd = document.getElementById('acc-confirm-password')?.value || '';
+
+      if (!oldPwd || !newPwd) return showToast('Password lama dan password baru wajib diisi');
+      if (newPwd.length < 6) return showToast('Password baru minimal 6 karakter');
+      if (newPwd !== confPwd) return showToast('Konfirmasi password baru tidak cocok');
+
+      const oldHash = await hashUserPassword(oldPwd);
+      const newHash = await hashUserPassword(newPwd);
+
+      if (activeLocalUser.role === 'employee') {
+        const emp = (appData.employeeAccounts || []).find(e => e.id === activeLocalUser.id);
+        if (!emp) return showToast('Data akun karyawan tidak ditemukan');
+        if (emp.passwordHash !== oldHash) return showToast('Password lama tidak sesuai');
+        emp.passwordHash = newHash;
+        addActivityLog('EMPLOYEE_PASSWORD_CHANGED', `Karyawan mengubah password sendiri: ${emp.name}`, '');
+      } else {
+        const owner = (appData.ownerAccounts || []).find(o => o.id === activeLocalUser.id);
+        if (!owner) return showToast('Data akun Owner tidak ditemukan');
+        if (owner.passwordHash !== oldHash) return showToast('Password lama tidak sesuai');
+        owner.passwordHash = newHash;
+        addActivityLog('OWNER_PASSWORD_CHANGED', `Owner mengubah password akun: ${owner.name}`, '');
+      }
+
+      persistData();
+      document.getElementById('acc-old-password').value = '';
+      document.getElementById('acc-new-password').value = '';
+      document.getElementById('acc-confirm-password').value = '';
+      renderActivityLogs();
+      showToast('Password akun berhasil diperbarui');
+    }
+
+    // VERIFIKASI PIN / FINGERPRINT SEBELUM HAPUS PIN ATAU NONAKTIFKAN FINGERPRINT
+    function openSecurityVerifyModal(actionType) {
+      const sec = ensureSecurityState();
+      const rec = getActivePinRecord();
+
+      if (actionType === 'clear_pin' && !rec.pinHash) {
+        return showToast('PIN belum diatur');
+      }
+      if (actionType === 'disable_fingerprint' && !(sec.biometricEnabled && sec.biometricCredentialId)) {
+        return showToast('Fingerprint belum aktif');
+      }
+
+      pendingSecurityAction = actionType;
+      const modal = document.getElementById('sec-verify-modal');
+      const titleEl = document.getElementById('sec-verify-title');
+      const descEl = document.getElementById('sec-verify-desc');
+      const errEl = document.getElementById('sec-verify-error');
+      const pinEl = document.getElementById('sec-verify-pin-input');
+      const fpBtn = document.getElementById('btn-sec-verify-fp');
+
+      if (titleEl) {
+        titleEl.textContent = actionType === 'clear_pin'
+          ? 'Verifikasi Sebelum Menghapus PIN'
+          : 'Verifikasi Sebelum Menonaktifkan Fingerprint';
+      }
+      if (descEl) {
+        descEl.textContent = actionType === 'clear_pin'
+          ? 'Masukkan PIN saat ini atau gunakan Fingerprint untuk mengonfirmasi penghapusan PIN.'
+          : 'Masukkan PIN saat ini atau gunakan Fingerprint untuk menonaktifkan biometrik perangkat.';
+      }
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      if (pinEl) pinEl.value = '';
+
+      if (fpBtn) {
+        const fpReady = !!(sec.biometricEnabled && sec.biometricCredentialId && window.PublicKeyCredential);
+        fpBtn.disabled = !fpReady;
+        fpBtn.classList.toggle('opacity-50', !fpReady);
+        fpBtn.classList.toggle('cursor-not-allowed', !fpReady);
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSecurityVerifyModal() {
+      pendingSecurityAction = null;
+      const modal = document.getElementById('sec-verify-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function executePendingSecurityAction(verifiedBy) {
+      const action = pendingSecurityAction;
+      closeSecurityVerifyModal();
+      if (action === 'clear_pin') {
+        handleClearOwnPin();
+        showToast(`PIN berhasil dihapus (terverifikasi via ${verifiedBy})`);
+      } else if (action === 'disable_fingerprint') {
+        handleDisableFingerprint();
+        showToast(`Fingerprint dinonaktifkan (terverifikasi via ${verifiedBy})`);
+      }
+    }
+
+    async function confirmSecurityActionWithPin() {
+      const errEl = document.getElementById('sec-verify-error');
+      const pin = (document.getElementById('sec-verify-pin-input')?.value || '').trim();
+      if (!pin) {
+        if (errEl) { errEl.textContent = 'Masukkan PIN terlebih dahulu.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      try {
+        await verifyPinForVoid(pin);
+        executePendingSecurityAction('PIN');
+      } catch (err) {
+        if (errEl) { errEl.textContent = err.message || 'PIN tidak sesuai.'; errEl.classList.remove('hidden'); }
+      }
+    }
+
+    async function confirmSecurityActionWithFingerprint() {
+      const errEl = document.getElementById('sec-verify-error');
+      try {
+        await verifyFingerprintForVoid();
+        executePendingSecurityAction('Fingerprint');
+      } catch (err) {
+        if (errEl) { errEl.textContent = err.message || 'Verifikasi fingerprint gagal.'; errEl.classList.remove('hidden'); }
+      }
+    }
+
     // INIT
     async function initializeNotaKu() {
       await hydrateIndexedDB();
+      await ensureDefaultAccountsState();
       loadSettingsUI(); generatePlnTrxId(); generatePlnSn(); generateGeneralSn();
       renderQuickMenu(); renderCart(); setPosMode('toko'); setSettingsSubtab('identitas');
-      switchTab('dashboard'); updateClockFields(); renderDashboard();
+      updateClockFields(); renderDashboard();
       clockInterval = setInterval(updateClockFields, 1000);
-      document.getElementById('auth-setup-warning').classList.toggle('hidden', cloudConfigured);
-      document.getElementById('auth-local-continue').classList.toggle('hidden', cloudConfigured);
-      updateAccountUI();
       ensureSecurityState();
       renderSecuritySettingsUI();
+      renderEmployeeAccountsList();
       renderActivityLogs();
-      if (cloudConfigured) { openAuthGate(); try { const {data:{session}}=await supabaseClient.auth.getSession(); if(session) { await activateCloudAccount(); renderSecuritySettingsUI(); } else authMessage('Masuk atau daftar untuk mengakses data toko bersama.'); supabaseClient.auth.onAuthStateChange((_event,session)=>{authSession=session; if(session&&!currentStoreId) setTimeout(()=>activateCloudAccount().then(()=>renderSecuritySettingsUI()).catch(e=>authMessage(e.message,true)),0);}); } catch(e) { authMessage(e.message||'Koneksi akun gagal.',true); } }
+      setLoginRoleType('owner');
+
+      // Pulihkan sesi login jika ada, atau tampilkan layar login wajib
+      let restoredUser = null;
+      try {
+        const savedSession = sessionStorage.getItem(SESSION_STORAGE_KEY);
+        if (savedSession) restoredUser = JSON.parse(savedSession);
+      } catch (_) {}
+
+      if (restoredUser && restoredUser.username) {
+        activeLocalUser = restoredUser;
+        closeAuthGate();
+        applyRolePermissionsUI();
+        switchTab(getFirstAllowedTab(), true);
+      } else {
+        openAuthGate();
+      }
+      updateAccountUI();
     }
     initializeNotaKu();
   </script>
